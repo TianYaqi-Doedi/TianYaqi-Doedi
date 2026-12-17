@@ -117,41 +117,49 @@
             </dl>
           </div>
 
-          <div class="hero-stage reveal reveal-delay-2" aria-label="作品集视觉展示">
-            <div class="stage-ring stage-ring-one" aria-hidden="true"></div>
-            <div class="stage-ring stage-ring-two" aria-hidden="true"></div>
-            <div class="stage-caption" aria-hidden="true">
-              <span>SELECTED WORKS</span>
-              <i></i>
-              <span>2025—2026</span>
-            </div>
+          <div class="hero-stage hero-carousel reveal reveal-delay-2" id="heroCarousel" aria-label="我的作品轮播">
+            <div class="carousel-orbit carousel-orbit-one" aria-hidden="true"></div>
+            <div class="carousel-orbit carousel-orbit-two" aria-hidden="true"></div>
 
-            <div class="stage-card stage-card-back" aria-hidden="true">
-              <span>DAYDREAM</span>
-              <b>04</b>
-            </div>
-            <div class="stage-card stage-card-front">
-              <img src="assets/covers/tide.svg" alt="《潮汐来信》书封展示" />
-            </div>
-
-            <div class="stage-chip chip-docx">
-              <span class="chip-icon">W</span>
-              <span><b>DOCX</b><small>文字原稿</small></span>
-            </div>
-            <div class="stage-chip chip-pdf">
-              <span class="chip-icon chip-icon-pdf">PDF</span>
-              <span><b>在线阅读</b><small>即点即看</small></span>
-            </div>
-            <div class="stage-chip chip-psd">
-              <span class="chip-icon chip-icon-psd">Ps</span>
-              <span><b>PSD / INDD</b><small>保留源文件</small></span>
-            </div>
-
-            <div class="stage-note">
-              <span class="stage-note-dot"></span>
+            <div class="carousel-topbar">
               <div>
-                <small>FEATURED</small>
-                <strong>潮汐来信</strong>
+                <span class="carousel-eyebrow">SELECTED WORKS</span>
+                <span class="carousel-subtitle">我的作品 · 手动轮换</span>
+              </div>
+              <span class="carousel-counter" id="carouselCounter" aria-live="polite">01 / 08</span>
+            </div>
+
+            <div
+              class="carousel-viewport"
+              id="carouselViewport"
+              tabindex="0"
+              role="region"
+              aria-roledescription="轮播"
+              aria-label="拖动或使用左右键轮换作品，居中卡片可点击查看"
+            >
+              <div class="carousel-track" id="carouselTrack"></div>
+            </div>
+
+            <button class="carousel-arrow carousel-prev" id="carouselPrev" type="button" aria-label="上一件作品">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M15 10H5m4-4-4 4 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button class="carousel-arrow carousel-next" id="carouselNext" type="button" aria-label="下一件作品">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 10h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <div class="carousel-footer">
+              <div class="carousel-caption">
+                <span class="carousel-category" id="carouselCategory">精选作品</span>
+                <strong id="carouselTitle">正在加载作品…</strong>
+                <p id="carouselSubtitle"></p>
+              </div>
+              <div class="carousel-navigation">
+                <div class="carousel-dots" id="carouselDots" role="group" aria-label="选择轮播作品"></div>
+                <span class="carousel-hint">拖动 · 滑动 · ← →</span>
               </div>
             </div>
           </div>

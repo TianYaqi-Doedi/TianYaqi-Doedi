@@ -678,6 +678,241 @@
     if (work) openModal(work, { skipUrl: true });
   }
 
+  function initHeroCarousel() {
+    const root = $("#heroCarousel");
+    if (!root) return;
+    const works = state.works.filter((work) => safeUrl(work.cover)).slice(0, 8);
+    const track = $("#carouselTrack");
+    const viewport = $("#carouselViewport");
+    const dots = $("#carouselDots");
+    if (!works.length) {
+      root.classList.add("is-empty");
+      $("#carouselTitle").textContent = "作品正在整理中";
+      return;
+    }
+
+    let active = 0;
+    const count = works.length;
+    track.innerHTML = works
+      .map((work) => {
+        const cover = safeUrl(work.cover);
+        return `
+          <button
+            class="carousel-card"
+            type="button"
+            data-carousel-index="${works.indexOf(work)}"
+            aria-label="轮换到《${escapeHtml(work.title)}》"
+            tabindex="-1"
+          >
+            <span class="carousel-card-inner">
+              <img
+                src="${escapeHtml(cover)}"
+                alt="${escapeHtml(work.coverAlt || `${work.title} 作品封面`)}"
+                loading="${works.indexOf(work) < 2 ? "eager" : "lazy"}"
+                decoding="async"
+                draggable="false"
+              />
+              <span class="carousel-card-badge">${escapeHtml(categoryShort(work))}</span>
+              <span class="carousel-card-format">${escapeHtml(formatLabel(work))}</span>
+              <span class="carousel-card-open">
+                <span>查看作品</span>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 10h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </span>
+          </button>
+        `;
+      })
+      .join("");
+
+    dots.innerHTML = works
+      .map(
+        (work, index) =>
+          `<button class="carousel-dot" type="button" data-carousel-dot="${index}" aria-label="切换到《${escapeHtml(work.title)}》" aria-pressed="false"></button>`,
+      )
+      .join("");
+
+    const cards = $$(".carousel-card", track);
+    const dotElements = $$(".carousel-dot", dots);
+
+    function wrappedOffset(index, current) {
+      let diff = index - current;
+      if (diff > count / 2) diff -= count;
+      if (diff < -count / 2) diff += count;
+      return diff;
+    }
+
+    function updateCarousel() {
+      const width = viewport.clientWidth || 500;
+      const spacing = Math.min(142, Math.max(78, width * 0.275));
+      cards.forEach((card, index) => {
+        const diff = wrappedOffset(index, active);
+        const abs = Math.abs(diff);
+        const visible = abs <= 3;
+        const x = diff * spacing;
+        const y = abs * 11;
+        const rotation = diff * -18;
+        const roll = diff * -1.6;
+        const scale = Math.max(0.68, 1 - abs * 0.078);
+        const opacity = visible ? Math.max(0.16, 1 - abs * 0.13) : 0;
+        const brightness = Math.max(0.78, 1 - abs * 0.045);
+        const saturation = Math.max(0.7, 1 - abs * 0.055);
+        const isActive = diff === 0;
+
+        card.style.setProperty("--x", `${x.toFixed(1)}px`);
+        card.style.setProperty("--y", `${y.toFixed(1)}px`);
+        card.style.setProperty("--rot", `${rotation.toFixed(1)}deg`);
+        card.style.setProperty("--roll", `${roll.toFixed(1)}deg`);
+        card.style.setProperty("--scale", scale.toFixed(3));
+        card.style.setProperty("--card-opacity", opacity.toFixed(3));
+        card.style.setProperty("--z", String(Math.round(30 - abs * 4)));
+        card.style.setProperty("--brightness", brightness.toFixed(3));
+        card.style.setProperty("--saturation", saturation.toFixed(3));
+        card.classList.toggle("is-active", isActive);
+        card.setAttribute("aria-hidden", visible ? "false" : "true");
+        card.style.pointerEvents = visible ? "auto" : "none";
+        card.tabIndex = isActive ? 0 : -1;
+        card.setAttribute(
+          "aria-label",
+          isActive ? `查看作品《${works[index].title}》` : `轮换到《${works[index].title}》`,
+        );
+      });
+
+      dotElements.forEach((dot, index) => {
+        const isActive = index === active;
+        dot.classList.toggle("is-active", isActive);
+        dot.setAttribute("aria-pressed", isActive ? "true" : "false");
+        dot.setAttribute("aria-label", `查看第 ${index + 1} 件作品《${works[index].title}》`);
+      });
+
+      const work = works[active];
+      $("#carouselCounter").textContent = `${String(active + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
+      $("#carouselCategory").textContent = categoryLabel(work);
+      $("#carouselTitle").textContent = work.title || "未命名作品";
+      $("#carouselSubtitle").textContent =
+        work.subtitle || work.role || `${formatLabel(work)} 作品`;
+    }
+
+    function setActive(nextIndex) {
+      active = (nextIndex + count) % count;
+      updateCarousel();
+    }
+
+    $("#carouselPrev").addEventListener("click", () => setActive(active - 1));
+    $("#carouselNext").addEventListener("click", () => setActive(active + 1));
+    dots.addEventListener("click", (event) => {
+      const dot = event.target.closest("[data-carousel-dot]");
+      if (!dot) return;
+      setActive(Number(dot.dataset.carouselDot));
+    });
+
+    let suppressClick = false;
+    cards.forEach((card, index) => {
+      card.addEventListener("click", (event) => {
+        if (suppressClick) {
+          event.preventDefault();
+          return;
+        }
+        if (index !== active) {
+          setActive(index);
+          return;
+        }
+        openModal(works[index]);
+      });
+    });
+
+    let pointerStart = null;
+    let pointerMoved = false;
+    viewport.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      pointerMoved = false;
+    });
+    viewport.addEventListener("pointermove", (event) => {
+      if (!pointerStart) return;
+      const dx = event.clientX - pointerStart.x;
+      const dy = event.clientY - pointerStart.y;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        pointerMoved = true;
+        viewport.classList.add("is-dragging");
+        try {
+          viewport.setPointerCapture(pointerStart.id);
+        } catch {
+          // Pointer capture is optional.
+        }
+      }
+    });
+    function finishDrag(event) {
+      if (!pointerStart) return;
+      const dx = (event.clientX ?? pointerStart.x) - pointerStart.x;
+      const dy = (event.clientY ?? pointerStart.y) - pointerStart.y;
+      const moved = pointerMoved || Math.abs(dx) > 45;
+      viewport.classList.remove("is-dragging");
+      try {
+        viewport.releasePointerCapture(pointerStart.id);
+      } catch {
+        // Pointer capture is optional.
+      }
+      pointerStart = null;
+      pointerMoved = false;
+      if (moved && Math.abs(dx) > Math.abs(dy)) {
+        suppressClick = true;
+        setActive(active + (dx < 0 ? 1 : -1));
+        window.setTimeout(() => {
+          suppressClick = false;
+        }, 360);
+      }
+    }
+    window.addEventListener("pointerup", finishDrag);
+    window.addEventListener("pointercancel", () => {
+      pointerStart = null;
+      pointerMoved = false;
+      viewport.classList.remove("is-dragging");
+    });
+
+    let lastWheelAt = 0;
+    viewport.addEventListener(
+      "wheel",
+      (event) => {
+        const horizontal =
+          Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 12;
+        if (!horizontal) return;
+        event.preventDefault();
+        const now = Date.now();
+        if (now - lastWheelAt < 360) return;
+        lastWheelAt = now;
+        setActive(active + (event.deltaX > 0 ? 1 : -1));
+      },
+      { passive: false },
+    );
+
+    viewport.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setActive(active - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setActive(active + 1);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        setActive(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        setActive(count - 1);
+      }
+    });
+
+    let resizeFrame = null;
+    window.addEventListener("resize", () => {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(updateCarousel);
+    });
+
+    updateCarousel();
+    window.setTimeout(updateCarousel, 120);
+  }
+
   function bindEvents() {
     $("#categoryFilters").addEventListener("click", (event) => {
       const button = event.target.closest("[data-filter]");
@@ -848,6 +1083,7 @@
       applySite(data.site || {});
       updateFilterCounts();
       renderWorks();
+      initHeroCarousel();
       openWorkFromUrl();
     } catch {
       $("#worksResultText").textContent = "作品数据加载失败";
