@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" role="img" aria-labelledby="title desc">
+  <title id="title">海风经过</title>
+  <desc id="desc">蓝灰色海面与天空组成的摄影专题封面，太阳在地平线留下柔光。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f96b4"/>
+      <stop offset=".55" stop-color="#b8d2e1"/>
+      <stop offset="1" stop-color="#e8eef0"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6288a6"/>
+      <stop offset=".45" stop-color="#3d6b8f"/>
+      <stop offset="1" stop-color="#173f66"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff" stop-opacity=".96"/>
+      <stop offset=".22" stop-color="#f6e8c8" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#f6e8c8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="4" seed="4"/>
+      <feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .11 0"/>
+    </filter>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="900" height="670" fill="url(#sky)"/>
+  <rect y="670" width="900" height="450" fill="url(#water)"/>
+  <circle cx="648" cy="574" r="190" fill="url(#sun)"/>
+  <circle cx="648" cy="582" r="39" fill="#fff7e7" opacity=".86"/>
+  <g stroke="#f3e9d5" stroke-linecap="round" opacity=".46">
+    <path d="M554 640h190" stroke-width="8"/>
+    <path d="M584 674h128" stroke-width="6"/>
+    <path d="M604 711h92" stroke-width="5"/>
+    <path d="M622 752h58" stroke-width="4"/>
+  </g>
+  <g fill="none" stroke="#dfeef6" stroke-linecap="round">
+    <path d="M0 850c90-27 172-22 252 12s167 37 281 2" opacity=".26" stroke-width="5"/>
+    <path d="M272 922c107-34 198-27 292 11s176 29 287-12" opacity=".2" stroke-width="4"/>
+    <path d="M0 1004c118-31 208-22 309 13s193 31 301-1" opacity=".18" stroke-width="4"/>
+  </g>
+  <path d="M0 654c160-11 301-7 439 10s300 15 461-4v21H0z" fill="#fff" opacity=".14" filter="url(#soft)"/>
+  <rect width="900" height="1120" filter="url(#grain)"/>
+  <path d="M64 60h772v1000H64z" fill="none" stroke="#f5fbff" stroke-opacity=".5"/>
+  <g fill="#fff" font-family="Songti SC, STSong, Noto Serif SC, serif">
+    <text x="98" y="116" font-size="21" letter-spacing="8" opacity=".86">PHOTOGRAPHY · TWELVE FRAMES</text>
+    <text x="96" y="308" font-size="114" font-weight="500" letter-spacing="10">海风</text>
+    <text x="256" y="448" font-size="114" font-weight="500" letter-spacing="10">经过</text>
+    <text x="100" y="1034" font-size="23" letter-spacing="5" opacity=".86">同一个海湾的三日颜色记录</text>
+  </g>
+</svg>

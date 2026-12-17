@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 460" role="img" aria-labelledby="title desc">
+  <title id="title">蓝笺 · 作品集</title>
+  <desc id="desc">亮色横幅：蓝笺作品集，把创造，安放在一页之间。收录文字、图像与版式创作。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbfdff"/>
+      <stop offset=".55" stop-color="#f2f8fc"/>
+      <stop offset="1" stop-color="#e5f1f9"/>
+    </linearGradient>
+    <linearGradient id="stage" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4e86b4"/>
+      <stop offset=".56" stop-color="#245a89"/>
+      <stop offset="1" stop-color="#12375c"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d7e9f5"/>
+      <stop offset=".5" stop-color="#73a3c7"/>
+      <stop offset="1" stop-color="#285d8b"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#2f6899" opacity=".18"/>
+    </pattern>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="55"/>
+    </filter>
+    <filter id="bookShadow" x="-40%" y="-40%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#0b2b49" flood-opacity=".34"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="460" fill="url(#bg)"/>
+  <rect width="1600" height="460" fill="url(#dots)" opacity=".55"/>
+  <circle cx="1398" cy="38" r="280" fill="#c8e2f2" opacity=".62" filter="url(#blur)"/>
+  <path d="M0 410c190-43 342-31 512 16s322 60 538 8 368-62 550-24v50H0z" fill="#d9eaf6" opacity=".72"/>
+  <path d="M0 438c204-31 365-19 548 22s327 28 516-8 365-31 536-5v13H0z" fill="#c5deee" opacity=".52"/>
+
+  <g font-family="Songti SC, STSong, Noto Serif CJK SC, Source Han Serif SC, serif">
+    <rect x="82" y="52" width="252" height="40" rx="20" fill="#ffffff" fill-opacity=".8" stroke="#173f6b" stroke-opacity=".12"/>
+    <circle cx="107" cy="72" r="5" fill="#2f6899"/>
+    <text x="124" y="78" font-size="13" font-weight="600" letter-spacing="2.8" fill="#2f6899">BLUE FOLIO · PORTFOLIO</text>
+
+    <text x="80" y="192" font-size="88" font-weight="600" letter-spacing="10" fill="#10233f">蓝笺</text>
+    <text x="293" y="184" font-size="46" font-weight="500" letter-spacing="6" fill="#2f6899">· 作品集</text>
+    <text x="86" y="252" font-size="31" font-weight="500" letter-spacing="4" fill="#173f6b">把创造，安放在一页之间。</text>
+    <text x="88" y="300" font-size="14" font-weight="600" letter-spacing="3.4" fill="#70879d">TIAN YAQI · WRITING / IMAGE / EDITORIAL DESIGN</text>
+
+    <g transform="translate(86 340)">
+      <rect x="0" y="0" width="108" height="42" rx="21" fill="#173f6b"/>
+      <text x="54" y="27" font-size="15" letter-spacing="2" text-anchor="middle" fill="#ffffff">文字</text>
+      <rect x="120" y="0" width="108" height="42" rx="21" fill="#ffffff" stroke="#173f6b" stroke-opacity=".14"/>
+      <text x="174" y="27" font-size="15" letter-spacing="2" text-anchor="middle" fill="#2f6899">图像</text>
+      <rect x="240" y="0" width="108" height="42" rx="21" fill="#ffffff" stroke="#173f6b" stroke-opacity=".14"/>
+      <text x="294" y="27" font-size="15" letter-spacing="2" text-anchor="middle" fill="#2f6899">版式</text>
+      <text x="376" y="27" font-size="13" font-weight="600" letter-spacing="1.8" fill="#6f879d">DOCX · PDF · PSD · INDD · PNG · JPG</text>
+    </g>
+  </g>
+
+  <g transform="translate(1100 45)">
+    <rect x="0" y="0" width="410" height="370" rx="70" fill="url(#stage)"/>
+    <rect x="0" y="0" width="410" height="370" rx="70" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
+    <circle cx="205" cy="185" r="144" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/>
+    <circle cx="205" cy="185" r="110" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2" stroke-dasharray="5 11"/>
+    <ellipse cx="305" cy="58" rx="126" ry="92" fill="#c8e4f5" opacity=".24" filter="url(#blur)"/>
+
+    <g transform="rotate(8 306 212)">
+      <rect x="270" y="88" width="136" height="186" rx="10" fill="#a7cce5"/>
+      <rect x="270" y="88" width="136" height="186" rx="10" fill="#12385e" fill-opacity=".28"/>
+      <text x="290" y="118" font-family="Songti SC, STSong, serif" font-size="11" letter-spacing="2" fill="#ffffff" opacity=".86">DAYDREAM</text>
+      <text x="381" y="246" font-family="Songti SC, STSong, serif" font-size="44" text-anchor="end" fill="#ffffff" opacity=".92">04</text>
+    </g>
+
+    <g transform="rotate(-5.5 172 199)" filter="url(#bookShadow)">
+      <rect x="74" y="66" width="196" height="266" rx="9" fill="#ffffff"/>
+      <rect x="84" y="76" width="176" height="246" rx="5" fill="#f7f3ea"/>
+      <circle cx="216" cy="126" r="50" fill="#d5e6f1"/>
+      <path d="M84 242c46-18 79-13 112 6s49 22 64 12v57H84z" fill="#bdd8e9"/>
+      <path d="M84 271c43-17 84-10 119 6s44 12 57 7v38H84z" fill="url(#sea)"/>
+      <text x="101" y="149" font-family="Songti SC, STSong, Noto Serif CJK SC, serif" font-size="40" font-weight="600" letter-spacing="4" fill="#173f6b">潮汐</text>
+      <text x="127" y="199" font-family="Songti SC, STSong, Noto Serif CJK SC, serif" font-size="40" font-weight="600" letter-spacing="4" fill="#173f6b">来信</text>
+      <text x="102" y="224" font-family="Songti SC, STSong, serif" font-size="9" letter-spacing="2" fill="#647e96">LETTERS FROM THE TIDE</text>
+      <path d="M105 312c29-23 55-20 80-4" fill="none" stroke="#ffffff" stroke-opacity=".74" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <g transform="translate(39 36)">
+      <rect x="0" y="0" width="92" height="50" rx="17" fill="#ffffff" fill-opacity=".88"/>
+      <rect x="11" y="10" width="30" height="30" rx="10" fill="#2f6899"/>
+      <text x="26" y="30" font-family="Songti SC, STSong, serif" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">W</text>
+      <text x="49" y="24" font-family="Songti SC, STSong, serif" font-size="10" font-weight="600" fill="#173f6b">DOCX</text>
+      <text x="49" y="38" font-family="Songti SC, STSong, serif" font-size="8" fill="#6f879d">文字原稿</text>
+    </g>
+    <g transform="translate(292 286)">
+      <rect x="0" y="0" width="96" height="50" rx="17" fill="#ffffff" fill-opacity=".88"/>
+      <rect x="11" y="10" width="30" height="30" rx="10" fill="#13385d"/>
+      <text x="26" y="30" font-family="Songti SC, STSong, serif" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">Ps</text>
+      <text x="49" y="24" font-family="Songti SC, STSong, serif" font-size="9" font-weight="600" fill="#173f6b">PSD</text>
+      <text x="49" y="38" font-family="Songti SC, STSong, serif" font-size="8" fill="#6f879d">保留源稿</text>
+    </g>
+  </g>
+</svg>

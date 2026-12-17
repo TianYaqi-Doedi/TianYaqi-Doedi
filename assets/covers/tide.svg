@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" role="img" aria-labelledby="title desc">
+  <title id="title">潮汐来信</title>
+  <desc id="desc">米白底色的文学书封，蓝色海浪穿过版面下方。</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf8f1"/>
+      <stop offset="1" stop-color="#eee8dc"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bcd6e9"/>
+      <stop offset=".48" stop-color="#5d92ba"/>
+      <stop offset="1" stop-color="#173f6b"/>
+    </linearGradient>
+    <linearGradient id="foam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".15"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1120" fill="url(#paper)"/>
+  <circle cx="670" cy="228" r="208" fill="#d9e8f2"/>
+  <circle cx="670" cy="228" r="164" fill="none" stroke="#fbf8f1" stroke-width="2" opacity=".8"/>
+  <path d="M0 740c142-76 248-71 371 8s249 91 529-35v407H0z" fill="#cfe0ec"/>
+  <path d="M0 802c130-68 261-56 386 20s277 79 514-26v324H0z" fill="url(#sea)"/>
+  <path d="M0 882c172-50 290-40 407 24s287 55 493-18" fill="none" stroke="url(#foam)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M0 944c186-39 318-27 444 23s265 38 456-6" fill="none" stroke="#d6e8f5" stroke-opacity=".42" stroke-width="3"/>
+  <path d="M0 993c184-30 311-17 444 22s281 25 456-14" fill="none" stroke="#d6e8f5" stroke-opacity=".26" stroke-width="2"/>
+  <rect x="58" y="58" width="784" height="1004" fill="none" stroke="#173f6b" stroke-opacity=".26" stroke-width="1.5"/>
+  <g fill="#173f6b" font-family="Songti SC, STSong, Noto Serif SC, serif">
+    <text x="96" y="138" font-size="22" letter-spacing="7">BLUE FOLIO · NOVEL</text>
+    <text x="90" y="438" font-size="126" font-weight="600" letter-spacing="10">潮汐</text>
+    <text x="184" y="574" font-size="126" font-weight="600" letter-spacing="10">来信</text>
+    <text x="522" y="532" font-size="25" letter-spacing="5" opacity=".68">LETTERS</text>
+    <text x="522" y="574" font-size="25" letter-spacing="5" opacity=".68">FROM THE TIDE</text>
+    <text x="98" y="660" font-size="24" letter-spacing="4" opacity=".72">关于告别与重逢的短篇小说集</text>
+    <text x="100" y="1034" font-size="24" letter-spacing="5" fill="#f4f8fb">蓝笺 著</text>
+  </g>
+  <g fill="none" stroke="#fff" stroke-opacity=".65">
+    <circle cx="650" cy="236" r="7"/>
+    <circle cx="650" cy="236" r="48"/>
+    <circle cx="650" cy="236" r="91"/>
+  </g>
+  <path d="M650 236l95-95" stroke="#fff" stroke-width="2" stroke-opacity=".7"/>
+</svg>

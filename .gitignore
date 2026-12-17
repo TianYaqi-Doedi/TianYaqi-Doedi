@@ -1,0 +1,5 @@
+.DS_Store
+data/*.tmp
+data/uploads/*
+!data/uploads/.gitkeep
+data/text-history/

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" role="img" aria-labelledby="title desc">
+  <title id="title">蓝笺视觉配色</title>
+  <desc id="desc">蓝笺作品集的六种核心颜色：墨蓝、深蓝、强调蓝、雾蓝、浅蓝与纸白。</desc>
+  <rect x="1" y="1" width="1198" height="308" rx="28" fill="#ffffff" stroke="#d7e6f1" stroke-width="2"/>
+  <g font-family="Songti SC, STSong, Noto Serif CJK SC, Source Han Serif SC, serif">
+    <text x="58" y="48" font-size="11" font-weight="600" letter-spacing="3.2" fill="#2f6899">VISUAL LANGUAGE</text>
+    <text x="58" y="88" font-size="30" font-weight="600" letter-spacing="3" fill="#10233f">蓝笺 · 视觉系统</text>
+    <text x="1142" y="64" font-size="14" letter-spacing="2" text-anchor="end" fill="#6f879d">宋体为主 · 克制留白 · 统一圆角</text>
+    <text x="1142" y="88" font-size="11" font-weight="600" letter-spacing="2" text-anchor="end" fill="#9aadb9">BLUE / WHITE / A LITTLE SILENCE</text>
+  </g>
+
+  <g font-family="Songti SC, STSong, Noto Serif CJK SC, Source Han Serif SC, serif">
+    <rect x="58" y="122" width="164" height="104" rx="20" fill="#10233f"/>
+    <text x="58" y="255" font-size="13" font-weight="600" letter-spacing="1.4" fill="#10233f">墨蓝</text>
+    <text x="222" y="255" font-size="11" letter-spacing="1.4" text-anchor="end" fill="#7e93a5">#10233F</text>
+    <text x="58" y="277" font-size="10" letter-spacing="1.6" fill="#91a3b2">INK / 文字</text>
+
+    <rect x="237" y="122" width="164" height="104" rx="20" fill="#173f6b"/>
+    <text x="237" y="255" font-size="13" font-weight="600" letter-spacing="1.4" fill="#10233f">深蓝</text>
+    <text x="401" y="255" font-size="11" letter-spacing="1.4" text-anchor="end" fill="#7e93a5">#173F6B</text>
+    <text x="237" y="277" font-size="10" letter-spacing="1.6" fill="#91a3b2">DEEP BLUE / 主色</text>
+
+    <rect x="416" y="122" width="164" height="104" rx="20" fill="#2f6899"/>
+    <text x="416" y="255" font-size="13" font-weight="600" letter-spacing="1.4" fill="#10233f">强调蓝</text>
+    <text x="580" y="255" font-size="11" letter-spacing="1.4" text-anchor="end" fill="#7e93a5">#2F6899</text>
+    <text x="416" y="277" font-size="10" letter-spacing="1.6" fill="#91a3b2">BLUE / 按钮与链接</text>
+
+    <rect x="595" y="122" width="164" height="104" rx="20" fill="#6b9cc3"/>
+    <text x="595" y="255" font-size="13" font-weight="600" letter-spacing="1.4" fill="#10233f">雾蓝</text>
+    <text x="759" y="255" font-size="11" letter-spacing="1.4" text-anchor="end" fill="#7e93a5">#6B9CC3</text>
+    <text x="595" y="277" font-size="10" letter-spacing="1.6" fill="#91a3b2">MIST / 辅助色</text>
+
+    <rect x="774" y="122" width="164" height="104" rx="20" fill="#dcebf6" stroke="#c7dce9"/>
+    <text x="774" y="255" font-size="13" font-weight="600" letter-spacing="1.4" fill="#10233f">浅蓝</text>
+    <text x="938" y="255" font-size="11" letter-spacing="1.4" text-anchor="end" fill="#7e93a5">#DCEBF6</text>
+    <text x="774" y="277" font-size="10" letter-spacing="1.6" fill="#91a3b2">POWDER / 标签与底纹</text>
+
+    <rect x="953" y="122" width="164" height="104" rx="20" fill="#eff6fb" stroke="#c7dce9"/>
+    <text x="953" y="255" font-size="13" font-weight="600" letter-spacing="1.4" fill="#10233f">纸白</text>
+    <text x="1117" y="255" font-size="11" letter-spacing="1.4" text-anchor="end" fill="#7e93a5">#EFF6FB</text>
+    <text x="953" y="277" font-size="10" letter-spacing="1.6" fill="#91a3b2">PAPER MIST / 留白</text>
+  </g>
+</svg>

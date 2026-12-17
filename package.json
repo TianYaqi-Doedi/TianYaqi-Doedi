@@ -1,0 +1,13 @@
+{
+  "name": "blue-folio-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "简洁淡雅的宋体作品集，支持 DOCX、PDF、PSD、INDD、PNG、JPG、JPEG 文件管理与预览。",
+  "scripts": {
+    "start": "node start.js",
+    "check": "node --check server.js && node --check start.js && node --check app.js && node --check studio.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

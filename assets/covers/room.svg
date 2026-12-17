@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" role="img" aria-labelledby="title desc">
+  <title id="title">蓝色房间</title>
+  <desc id="desc">蓝色系室内插画，拱形窗、斜射日光、椅子、书与一杯茶。</desc>
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dbeaf3"/>
+      <stop offset="1" stop-color="#9fc2dc"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f8fb5"/>
+      <stop offset="1" stop-color="#315f88"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="804" fill="url(#wall)"/>
+  <path d="M0 804h900v316H0z" fill="url(#floor)"/>
+  <path d="M0 804h900" stroke="#f5fbff" stroke-opacity=".55" stroke-width="4"/>
+  <path d="M558 824V350c0-132 100-238 223-238s223 106 223 238v474z" fill="#eef7fb" fill-opacity=".72" stroke="#173f6b" stroke-width="8"/>
+  <path d="M668 824V370c0-72 46-146 113-196 67 50 113 124 113 196v454z" fill="#78a7ca"/>
+  <path d="M781 144v680M558 514h446" stroke="#173f6b" stroke-width="6"/>
+  <path d="M106 0h192l366 804H255z" fill="url(#sun)" opacity=".7"/>
+  <path d="M178 794h326v24H178z" fill="#173f6b"/>
+  <path d="M206 714h240v80H206z" fill="#edf5fa"/>
+  <path d="M230 714v-116c0-64 48-108 116-108h80v224z" fill="#2f6592"/>
+  <path d="M252 714V610c0-45 30-77 77-77h72v181z" fill="#7fa9ca"/>
+  <path d="M170 600c70-34 132-22 195 22s118 42 194 10v45c-70 36-131 27-194-10s-123-50-195-21z" fill="#d5e8f5"/>
+  <path d="M474 582c57-55 108-55 154 0" fill="none" stroke="#f7fcff" stroke-width="20" stroke-linecap="round" opacity=".75"/>
+  <ellipse cx="710" cy="892" rx="188" ry="40" fill="#173f6b" opacity=".23"/>
+  <path d="M630 880h178l-18 72H648z" fill="#f0f6fa"/>
+  <path d="M694 756h52v124h-52z" fill="#dcecf6"/>
+  <path d="M666 734c0-24 17-42 42-42h26c25 0 44 18 44 42v36H666z" fill="#8bb4d2"/>
+  <g fill="#173f6b">
+    <rect x="328" y="458" width="16" height="88" rx="2"/>
+    <rect x="348" y="466" width="14" height="80" rx="2" opacity=".8"/>
+    <rect x="368" y="474" width="12" height="72" rx="2" opacity=".62"/>
+  </g>
+  <path d="M202 696h266M218 672h232M236 648h196" stroke="#f4fbff" stroke-width="5" opacity=".46"/>
+  <g fill="#173f6b" font-family="Songti SC, STSong, Noto Serif SC, serif">
+    <text x="64" y="106" font-size="21" letter-spacing="8">BLUE ROOM · 04:00 PM</text>
+    <text x="60" y="244" font-size="120" font-weight="600" letter-spacing="8">蓝色</text>
+    <text x="190" y="380" font-size="120" font-weight="600" letter-spacing="8">房间</text>
+    <text x="66" y="1058" font-size="22" letter-spacing="5" fill="#f3f9fd">数字插画系列 · 午后四点</text>
+  </g>
+</svg>

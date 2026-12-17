@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" role="img" aria-labelledby="title desc">
+  <title id="title">慢信</title>
+  <desc id="desc">米白色信纸封面，淡蓝横线、细边框与一枚蓝色火漆印章。</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdfbf6"/>
+      <stop offset="1" stop-color="#eee9df"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="15" flood-color="#173f6b" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect width="900" height="1120" fill="url(#paper)"/>
+  <g stroke="#8eb3d0" stroke-opacity=".34" stroke-width="2">
+    <path d="M96 270h708M96 342h708M96 414h708M96 486h708M96 558h708M96 630h708M96 702h708M96 774h708M96 846h708M96 918h708"/>
+  </g>
+  <path d="M96 238V904" stroke="#c37979" stroke-width="2" opacity=".36"/>
+  <rect x="72" y="72" width="756" height="976" fill="none" stroke="#173f6b" stroke-opacity=".25" stroke-width="1.5"/>
+  <g fill="#173f6b" font-family="Songti SC, STSong, Noto Serif SC, serif">
+    <text x="118" y="154" font-size="21" letter-spacing="8">SLOW LETTERS · FOUR SEASONS</text>
+    <text x="110" y="430" font-size="176" font-weight="600" letter-spacing="28">慢信</text>
+    <text x="124" y="530" font-size="27" letter-spacing="8" opacity=".7">四季随笔与手记</text>
+  </g>
+  <g filter="url(#shadow)">
+    <circle cx="658" cy="772" r="88" fill="#2f6592"/>
+    <circle cx="658" cy="772" r="68" fill="none" stroke="#d8eaf7" stroke-opacity=".7" stroke-width="3" stroke-dasharray="3 9"/>
+  </g>
+  <g fill="none" stroke="#eaf5fc" stroke-width="5" stroke-linecap="round" opacity=".9">
+    <path d="M618 760c22-22 40-22 58 0s36 22 58 0"/>
+    <path d="M618 786c22-14 40-14 58 0s36 14 58 0"/>
+  </g>
+  <g fill="none" stroke="#7aa2c2" stroke-linecap="round" opacity=".55">
+    <path d="M124 630h310" stroke-width="8"/>
+    <path d="M124 664h244" stroke-width="8"/>
+    <path d="M124 698h276" stroke-width="8"/>
+    <path d="M124 732h188" stroke-width="8"/>
+  </g>
+  <text x="120" y="1002" font-family="Songti SC, STSong, Noto Serif SC, serif" font-size="23" letter-spacing="5" fill="#173f6b" opacity=".7">写给时间，也写给你</text>
+</svg>
