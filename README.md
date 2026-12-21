@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/">
-    <img src="preview-desktop.png" alt="蓝笺作品集网站预览" width="100%">
+    <img src="preview-desktop-v2.png" alt="蓝笺作品集网站预览" width="100%">
   </a>
 </p>
 
@@ -29,7 +29,7 @@
 <table>
   <tr>
     <td width="34%" align="center" valign="middle">
-      <img src="preview-mobile.png" alt="蓝笺作品集手机版预览" width="245">
+      <img src="preview-mobile-v2.png" alt="蓝笺作品集手机版预览" width="245">
     </td>
     <td width="66%" valign="middle">
       <h3>造物的喜悦</h3>
