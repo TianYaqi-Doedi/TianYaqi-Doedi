@@ -135,13 +135,13 @@
               <div class="form-block">
                 <div class="field-label">
                   <label for="sourceFile"><span id="sourceFieldLabelText">作品源文件</span> <b id="sourceRequiredMark">*</b></label>
-                  <span>DOCX · PDF · PSD · INDD · PNG · JPG · JPEG</span>
+                  <span>DOCX · PDF · PSD · INDD · PNG · JPG · JPEG · MP4 · MOV · WEBM</span>
                 </div>
                 <label class="dropzone" id="sourceDrop" for="sourceFile">
                   <input
                     id="sourceFile"
                     type="file"
-                    accept=".docx,.pdf,.psd,.indd,.png,.jpg,.jpeg"
+                    accept=".docx,.pdf,.psd,.indd,.png,.jpg,.jpeg,.mp4,.mov,.webm,.m4v"
                     hidden
                   />
                   <span class="dropzone-icon" aria-hidden="true">
@@ -151,7 +151,7 @@
                   </span>
                   <span class="dropzone-copy">
                     <strong id="sourceDropTitle">点击选择，或把源文件拖到这里</strong>
-                    <small id="sourceDropText">支持 7 种格式 · 单文件最大 200 MB · 文件只保存在你的设备</small>
+                    <small id="sourceDropText">支持 11 种格式 · 单文件最大 200 MB · 文件只保存在你的设备</small>
                   </span>
                   <span class="file-pill" id="sourceFilePill" hidden>
                     <span class="file-type" id="sourceFileType">FILE</span>
@@ -205,6 +205,7 @@
                     <option value="writing">小说与文字</option>
                     <option value="visual">图像设计</option>
                     <option value="document">文档与版式</option>
+                    <option value="video">视频剪辑</option>
                   </select>
                 </label>
               </div>
@@ -212,7 +213,7 @@
               <div class="format-readout" aria-live="polite">
                 <span>自动识别格式</span>
                 <strong id="detectedFormat">等待选择源文件</strong>
-                <small id="formatHint">图片与 PDF 可直接预览；工程文件会保留下载</small>
+                <small id="formatHint">图片、PDF 与视频可直接预览；工程文件会保留下载</small>
               </div>
 
               <div class="form-grid two">

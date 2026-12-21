@@ -30,10 +30,22 @@ const TEXT_HISTORY_INDEX_FILE = path.join(TEXT_HISTORY_DIR, "index.json");
 const TEXT_HISTORY_TIMELINE_FILE = path.join(TEXT_HISTORY_DIR, "timeline.md");
 const ASSETS_DIR = path.join(ROOT, "assets");
 
-const SOURCE_EXTENSIONS = new Set(["docx", "pdf", "psd", "indd", "png", "jpg", "jpeg"]);
+const SOURCE_EXTENSIONS = new Set([
+  "docx",
+  "pdf",
+  "psd",
+  "indd",
+  "png",
+  "jpg",
+  "jpeg",
+  "mp4",
+  "mov",
+  "webm",
+  "m4v",
+]);
 const COVER_EXTENSIONS = new Set(["png", "jpg", "jpeg"]);
 const PREVIEW_EXTENSIONS = new Set(["png", "jpg", "jpeg", "pdf"]);
-const CATEGORIES = new Set(["writing", "visual", "document"]);
+const CATEGORIES = new Set(["writing", "visual", "document", "video"]);
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg"]);
 
 const MIME_TYPES = {
@@ -49,6 +61,10 @@ const MIME_TYPES = {
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   ".psd": "image/vnd.adobe.photoshop",
   ".indd": "application/x-indesign",
+  ".mp4": "video/mp4",
+  ".mov": "video/quicktime",
+  ".webm": "video/webm",
+  ".m4v": "video/x-m4v",
   ".ico": "image/x-icon",
 };
 
@@ -601,12 +617,20 @@ function cleanText(value, maxLength = 1000, preserveNewlines = false) {
 function cleanUrl(value) {
   if (typeof value !== "string") return null;
   const url = value.trim();
-  const allowed =
+  const isLocalAsset =
     url.startsWith("/uploads/") ||
     url.startsWith("assets/") ||
     url.startsWith("/assets/");
-  if (!allowed || url.includes("..") || /[\s"'<>]/.test(url)) return null;
-  return url.slice(0, 400);
+  let isRemoteAsset = false;
+  if (/^https:\/\//i.test(url) && !/[\s"'<>]/.test(url)) {
+    try {
+      isRemoteAsset = new URL(url).protocol === "https:";
+    } catch {
+      isRemoteAsset = false;
+    }
+  }
+  if ((!isLocalAsset && !isRemoteAsset) || (isLocalAsset && url.includes(".."))) return null;
+  return url.slice(0, 1200);
 }
 
 function cleanSingleLine(value, maxLength) {

@@ -1670,3 +1670,9 @@
     width: 100%;
   }
 }
+
+
+.library-cover.is-video {
+  color: #f4fbff;
+  background: linear-gradient(145deg, #2e7dac, #0d2d4d);
+}

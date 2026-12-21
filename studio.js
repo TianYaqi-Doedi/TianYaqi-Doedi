@@ -4,14 +4,16 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  const sourceExtensions = ["docx", "pdf", "psd", "indd", "png", "jpg", "jpeg"];
+  const sourceExtensions = ["docx", "pdf", "psd", "indd", "png", "jpg", "jpeg", "mp4", "mov", "webm", "m4v"];
   const coverExtensions = ["png", "jpg", "jpeg"];
   const previewExtensions = ["png", "jpg", "jpeg", "pdf"];
   const imageExtensions = new Set(["png", "jpg", "jpeg"]);
+  const videoExtensions = new Set(["mp4", "mov", "webm", "m4v"]);
   const categoryLabels = {
     writing: "小说与文字",
     visual: "图像设计",
     document: "文档与版式",
+    video: "视频剪辑",
   };
   const tokenKey = "blue-folio-admin-token";
 
@@ -47,11 +49,20 @@
   function safeUrl(value) {
     if (typeof value !== "string" || !value.trim()) return null;
     const url = value.trim();
-    const allowed =
+    const isLocalAsset =
       url.startsWith("/uploads/") ||
       url.startsWith("assets/") ||
       url.startsWith("/assets/");
-    if (!allowed || url.includes("..") || /[\s"'<>]/.test(url)) return null;
+    let isRemoteAsset = false;
+    if (/^https:\/\//i.test(url) && !/[\s"'<>]/.test(url)) {
+      try {
+        isRemoteAsset = new URL(url).protocol === "https:";
+      } catch {
+        isRemoteAsset = false;
+      }
+    }
+    if ((!isLocalAsset && !isRemoteAsset) || (isLocalAsset && url.includes(".."))) return null;
+    if (url.length > 1200) return null;
     return url;
   }
 
@@ -190,7 +201,7 @@
     const dropText = $("#sourceDropText");
 
     status.classList.remove("is-online", "is-offline");
-    dropText.textContent = `支持 7 种格式 · 单文件最大 ${state.config.maxUploadMb} MB · 文件只保存在你的设备`;
+    dropText.textContent = `支持 11 种格式 · 单文件最大 ${state.config.maxUploadMb} MB · 文件只保存在你的设备`;
 
     if (!state.config.connected) {
       status.classList.add("is-offline");
@@ -214,7 +225,7 @@
     if (!ext) {
       detected.textContent = "等待选择源文件";
       detected.classList.remove("is-detected");
-      hint.textContent = "图片与 PDF 可直接预览；工程文件会保留下载";
+      hint.textContent = "图片、PDF 与视频可直接预览；工程文件会保留下载";
       return;
     }
 
@@ -229,6 +240,8 @@
       hint.textContent = "已保留 Word 原稿，访客端可下载源文件";
     } else if (ext === "pdf") {
       hint.textContent = "PDF 会直接在作品详情中嵌入阅读";
+    } else if (videoExtensions.has(ext)) {
+      hint.textContent = "视频会直接在作品详情中播放；建议上传封面图作为播放前画面";
     } else {
       hint.textContent = "图片会直接作为封面与站内预览";
     }
@@ -305,6 +318,8 @@
           $("#workCategory").value = "document";
         } else if (ext === "docx") {
           $("#workCategory").value = "writing";
+        } else if (videoExtensions.has(ext)) {
+          $("#workCategory").value = "video";
         }
       }
     } else {
@@ -431,7 +446,7 @@
     switchStudioTab("work");
 
     $("#workTitle").value = work.title || "";
-    $("#workCategory").value = ["writing", "visual", "document"].includes(work.category)
+    $("#workCategory").value = ["writing", "visual", "document", "video"].includes(work.category)
       ? work.category
       : "writing";
     $("#workYear").value = work.year || String(new Date().getFullYear());
@@ -530,7 +545,7 @@
     $("#sourceFileType").textContent = "FILE";
     $("#sourceFileSize").textContent = "";
     $("#sourceDropTitle").textContent = "点击选择，或把源文件拖到这里";
-    $("#sourceDropText").textContent = `支持 7 种格式 · 单文件最大 ${state.config.maxUploadMb} MB · 文件只保存在你的设备`;
+    $("#sourceDropText").textContent = `支持 11 种格式 · 单文件最大 ${state.config.maxUploadMb} MB · 文件只保存在你的设备`;
 
     $("#coverDrop").classList.remove("has-file", "is-dragging");
     $("#coverDropTitle").textContent = "上传封面图";
@@ -596,6 +611,17 @@
       } else if (coverWasSource && !coverUpload) {
         coverUrl = null;
       }
+    }
+
+    if (
+      sourceUpload &&
+      videoExtensions.has(ext) &&
+      !coverUpload &&
+      previewUpload?.url &&
+      imageExtensions.has(extensionOf(previewUpload.url))
+    ) {
+      coverUrl = previewUpload.url;
+      previewUpload = null;
     }
 
     const existingPreview = existing ? safeUrl(existing.previewUrl) : null;

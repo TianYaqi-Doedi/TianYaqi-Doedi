@@ -1,15 +1,15 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.svg">
-    <img src="assets/readme/banner-light.svg" alt="蓝笺 · 作品集｜把创造，安放在一页之间。" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.png">
+    <img src="assets/readme/banner-light.png" alt="蓝笺作品集首图：最新四件作品封面呈扇形纸牌展开" width="100%">
   </picture>
 
-  <p><strong>文字 · 图像 · 版式</strong><br>
+  <p><strong>文字 · 图像 · 版式 · 影像</strong><br>
   把创造，安放在一页之间。</p>
 
   [![Website](https://img.shields.io/badge/WEBSITE-173F6B?style=for-the-badge&logo=githubpages&logoColor=white)](https://tianyaqi-doedi.github.io/TianYaqi-Doedi/)
   [![GitHub](https://img.shields.io/badge/GITHUB-10233F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TianYaqi-Doedi)
-  [![Formats](https://img.shields.io/badge/DOCX_PDF_PSD_INDD_PNG_JPG-2F6899?style=for-the-badge)](#支持格式)
+  [![Formats](https://img.shields.io/badge/DOCX_PDF_PSD_INDD_MP4_PNG_JPG-2F6899?style=for-the-badge)](#支持格式)
 </div>
 
 ---
@@ -92,7 +92,7 @@
 </table>
 
 <p align="center">
-  <a href="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/#works"><strong>查看全部 8 件作品 →</strong></a>
+  <a href="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/#works"><strong>查看全部 10 件作品 →</strong></a>
 </p>
 
 ---
@@ -117,11 +117,15 @@
   <img src="https://img.shields.io/badge/PNG-6B9CC3?style=for-the-badge" alt="PNG">
   <img src="https://img.shields.io/badge/JPG-6B9CC3?style=for-the-badge" alt="JPG">
   <img src="https://img.shields.io/badge/JPEG-6B9CC3?style=for-the-badge" alt="JPEG">
+  <img src="https://img.shields.io/badge/MP4-2F6899?style=for-the-badge" alt="MP4">
+  <img src="https://img.shields.io/badge/MOV-173F6B?style=for-the-badge" alt="MOV">
+  <img src="https://img.shields.io/badge/WEBM-6B9CC3?style=for-the-badge" alt="WEBM">
 </p>
 
 | 格式 | 展示方式 |
 | --- | --- |
 | `PDF`、`PNG`、`JPG`、`JPEG` | 直接在站内预览 |
+| `MP4`、`MOV`、`WEBM` | 直接在站内播放视频，并保留下载入口 |
 | `DOCX`、`PSD`、`INDD` | 展示封面或导出预览，并提供原始文件下载 |
 
 <details>

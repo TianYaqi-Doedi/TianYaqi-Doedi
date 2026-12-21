@@ -26,6 +26,7 @@ npm start
 | `.psd` | 显示上传的导出图或封面图 | 下载 PSD 工程文件 |
 | `.indd` | 显示上传的导出图或封面图 | 下载 INDD 工程文件 |
 | `.png` / `.jpg` / `.jpeg` | 直接作为封面与图片预览 | 下载原图 |
+| `.mp4` / `.mov` / `.webm` / `.m4v` | 在作品详情中直接播放，封面图可作为视频封面 | 下载视频源文件 |
 
 浏览器不能原样渲染 PSD、INDD 与 DOCX，因此采用“导出图用于预览、原文件用于下载”的方式。PDF 和图片会直接站内展示。
 
@@ -120,6 +121,19 @@ https://tianyaqi-doedi.github.io/
 
 不要使用 `assets/works/...` 开头的绝对路径，例如 `/assets/works/...`，否则部署到项目子目录时可能找不到文件。
 
+### 超过 100 MiB 的源文件
+
+GitHub 会拒绝普通 Git 仓库中超过 100 MiB 的单个文件，因此大型 PSD、视频等源文件应上传到本仓库的 **Releases**，再把附件的公开下载地址写入作品数据：
+
+```json
+{
+  "sourceUrl": "https://github.com/TianYaqi-Doedi/TianYaqi-Doedi/releases/download/标签/文件名.psd",
+  "filename": "中文文件名.psd"
+}
+```
+
+网页会直接使用该 `https://` 地址作为源文件下载链接；封面图和预览图仍应压缩后放入 `assets/works/`，这样不会把数百 MB 的工程文件带入 Git 历史或 Pages 部署产物。
+
 ## 更新与发布
 
 修改内容后：
@@ -130,7 +144,7 @@ git commit -m "更新作品集内容"
 git push
 ```
 
-在 GitHub 仓库的 **Settings → Pages** 中，将发布来源设置为 `main` 分支的 `/ (root)`。
+当前仓库使用 `.github/workflows/pages.yml` 在推送到 `main` 后自动部署 GitHub Pages。工作流会复制页面代码、`assets/` 与 `data/works.json`，因此发布作品时要确保封面、预览和可公开下载的小文件都位于 `assets/` 中。
 
 ## 公开发布前检查
 

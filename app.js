@@ -8,9 +8,11 @@
     writing: { label: "小说与文字", short: "文字" },
     visual: { label: "图像设计", short: "图像" },
     document: { label: "文档与版式", short: "文档" },
+    video: { label: "视频剪辑", short: "视频" },
   };
 
   const imageExtensions = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
+  const videoExtensions = new Set(["mp4", "mov", "webm", "m4v"]);
   const defaultTagline = "把故事，安放在一页之间。";
 
   const state = {
@@ -37,11 +39,20 @@
   function safeUrl(value) {
     if (typeof value !== "string" || !value.trim()) return null;
     const url = value.trim();
-    const allowedPrefix =
+    const isLocalAsset =
       url.startsWith("/uploads/") ||
       url.startsWith("assets/") ||
       url.startsWith("/assets/");
-    if (!allowedPrefix || url.includes("..") || /[\s"'<>]/.test(url)) return null;
+    let isRemoteAsset = false;
+    if (/^https:\/\//i.test(url) && !/[\s"'<>]/.test(url)) {
+      try {
+        isRemoteAsset = new URL(url).protocol === "https:";
+      } catch {
+        isRemoteAsset = false;
+      }
+    }
+    if ((!isLocalAsset && !isRemoteAsset) || (isLocalAsset && url.includes(".."))) return null;
+    if (url.length > 1200) return null;
     return url;
   }
 
@@ -216,7 +227,7 @@
   }
 
   function renderGeneratedCover(work, extraClass = "") {
-    const category = ["writing", "visual", "document"].includes(work.category)
+    const category = ["writing", "visual", "document", "video"].includes(work.category)
       ? work.category
       : "writing";
     return `
@@ -298,13 +309,15 @@
         if (acc[work.category] !== undefined) acc[work.category] += 1;
         return acc;
       },
-      { all: 0, writing: 0, visual: 0, document: 0 },
+      { all: 0, writing: 0, visual: 0, document: 0, video: 0 },
     );
     $("#filterCountAll").textContent = String(counts.all);
     $("#filterCountWriting").textContent = String(counts.writing);
     $("#filterCountVisual").textContent = String(counts.visual);
     $("#filterCountDocument").textContent = String(counts.document);
+    $("#filterCountVideo").textContent = String(counts.video);
     $("#statWorkCount").textContent = String(counts.all).padStart(2, "0");
+    $("#statCategoryCount").textContent = String(Object.keys(categoryMeta).length).padStart(2, "0");
   }
 
   function renderWorks() {
@@ -365,15 +378,32 @@
   }
 
   function previewInfo(work) {
+    const sourceUrl = safeUrl(work.sourceUrl);
+    const format = String(work.format || "").toLowerCase();
+    if (sourceUrl && videoExtensions.has(format)) {
+      return {
+        kind: "video",
+        url: sourceUrl,
+        poster: safeUrl(work.cover),
+        isCustom: false,
+      };
+    }
+
     const previewUrl = safeUrl(work.previewUrl);
     if (previewUrl) {
       const ext = fileExtension(previewUrl);
       if (ext === "pdf") return { kind: "pdf", url: previewUrl, isCustom: true };
       if (imageExtensions.has(ext)) return { kind: "image", url: previewUrl, isCustom: true };
+      if (videoExtensions.has(ext)) {
+        return {
+          kind: "video",
+          url: previewUrl,
+          poster: safeUrl(work.cover),
+          isCustom: true,
+        };
+      }
     }
 
-    const sourceUrl = safeUrl(work.sourceUrl);
-    const format = String(work.format || "").toLowerCase();
     if (sourceUrl && format === "pdf") return { kind: "pdf", url: sourceUrl, isCustom: false };
     if (sourceUrl && imageExtensions.has(format)) {
       return { kind: "image", url: sourceUrl, isCustom: false };
@@ -401,6 +431,24 @@
 
   function renderPreview(work) {
     const preview = previewInfo(work);
+
+    if (preview.kind === "video") {
+      const posterAttr = preview.poster
+        ? ` poster="${escapeHtml(preview.poster)}"`
+        : "";
+      return `
+        <video
+          class="modal-preview-video"
+          src="${escapeHtml(preview.url)}"
+          title="${escapeHtml(work.title)} 视频预览"${posterAttr}
+          controls
+          playsinline
+          preload="metadata"
+        >
+          当前浏览器无法直接播放这个视频，请使用右侧按钮下载源文件。
+        </video>
+      `;
+    }
 
     if (preview.kind === "pdf") {
       return `
@@ -472,16 +520,21 @@
       : "";
 
 
-    const hasZoomablePreview = previewMeta.kind !== "pdf" && Boolean(previewMeta.url);
+    const hasZoomablePreview =
+      previewMeta.kind !== "pdf" &&
+      previewMeta.kind !== "video" &&
+      Boolean(previewMeta.url);
     const note = isDemo
       ? hasZoomablePreview
         ? "这是用于展示版式的示例作品。点击预览图可放大查看；上传真实源文件后可直接下载原件。"
         : "这是用于展示版式的示例作品。进入“作品管理”上传真实文件后，这里会自动变为可下载的源文件。"
-      : previewMeta.kind === "pdf"
-        ? "可直接在站内阅读 PDF。下载按钮会保留原文件格式，不会修改源文件。"
-        : hasZoomablePreview
-          ? `点击预览图可全屏放大查看${previewMeta.isCustom ? "当前导出预览图" : "原图"}。下载按钮只下载源文件，不会修改原件。`
-          : "源文件保留原格式供下载。";
+      : previewMeta.kind === "video"
+        ? "可直接在站内播放视频。下载按钮会保留原文件格式，不会修改源文件。"
+        : previewMeta.kind === "pdf"
+          ? "可直接在站内阅读 PDF。下载按钮会保留原文件格式，不会修改源文件。"
+          : hasZoomablePreview
+            ? `点击预览图可全屏放大查看${previewMeta.isCustom ? "当前导出预览图" : "原图"}。下载按钮只下载源文件，不会修改原件。`
+            : "源文件保留原格式供下载。";
 
     content.innerHTML = `
       <p class="modal-kicker">
