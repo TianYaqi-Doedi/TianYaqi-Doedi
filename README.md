@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.png">
-    <img src="assets/readme/banner-light.png" alt="蓝笺作品集首图：最新四件作品封面呈扇形纸牌展开" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark-v2.png">
+    <img src="assets/readme/banner-light-v2.png" alt="蓝笺作品集首图：最新四件作品封面呈扇形纸牌展开" width="100%">
   </picture>
 
   <p><strong>文字 · 图像 · 版式 · 影像</strong><br>
