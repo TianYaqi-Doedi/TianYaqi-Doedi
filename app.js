@@ -27,6 +27,8 @@
     toastTimer: null,
     openingTimer: null,
     previewRenderId: 0,
+    preloadTimer: null,
+    preloadedPreviews: new Set(),
   };
 
   function escapeHtml(value) {
@@ -535,6 +537,41 @@
     return { kind: "cover", url: safeUrl(work.cover), isCustom: false };
   }
 
+  function preloadWorkPreview(workId) {
+    const work = state.works.find((item) => item.id === workId);
+    if (!work) return;
+    const preview = previewInfo(work);
+    const url = safeUrl(preview?.url);
+    if (!url || preview.kind === "cover" || state.preloadedPreviews.has(url)) return;
+    state.preloadedPreviews.add(url);
+
+    if (preview.kind === "image") {
+      const image = new Image();
+      image.decoding = "async";
+      if ("fetchPriority" in image) image.fetchPriority = "low";
+      image.src = url;
+      if (typeof image.decode === "function") {
+        image.decode().catch(() => {
+          state.preloadedPreviews.delete(url);
+        });
+      }
+      return;
+    }
+
+    if (preview.kind === "pdf") {
+      fetch(url, { cache: "force-cache", credentials: "same-origin" }).catch(() => {
+        state.preloadedPreviews.delete(url);
+      });
+    }
+  }
+
+  function schedulePreviewPreload(trigger, delay = 80) {
+    const workId = trigger?.dataset?.workId;
+    if (!workId) return;
+    window.clearTimeout(state.preloadTimer);
+    state.preloadTimer = window.setTimeout(() => preloadWorkPreview(workId), delay);
+  }
+
   function renderZoomableImage(work, url) {
     return `
       <button
@@ -956,6 +993,26 @@
       event.preventDefault();
       fadeAndOpenWork(trigger, trigger.dataset.workId);
     });
+
+    document.addEventListener("pointerover", (event) => {
+      const trigger = event.target.closest("[data-work-id]");
+      if (!trigger || trigger.contains(event.relatedTarget)) return;
+      schedulePreviewPreload(trigger);
+    });
+
+    document.addEventListener("focusin", (event) => {
+      const trigger = event.target.closest("[data-work-id]");
+      if (trigger) schedulePreviewPreload(trigger, 0);
+    });
+
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        const trigger = event.target.closest("[data-work-id]");
+        if (trigger) schedulePreviewPreload(trigger, 0);
+      },
+      { passive: true },
+    );
 
     $("#modalClose").addEventListener("click", closeModal);
     $$("[data-modal-close]").forEach((element) => element.addEventListener("click", closeModal));
