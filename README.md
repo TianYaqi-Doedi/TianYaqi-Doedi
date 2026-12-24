@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark-v3.png">
-    <img src="assets/readme/banner-light-v3.png" alt="MossField 作品集：Grow With Heart" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/assets/readme/banner-dark-v3.png?v=2ab9ed9">
+    <img src="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/assets/readme/banner-light-v3.png?v=2ab9ed9" alt="MossField 作品集：Grow With Heart" width="100%">
   </picture>
 
   <p><strong>MossField: Grow With Heart</strong><br>
@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/">
-    <img src="preview-desktop-v3.png" alt="MossField 作品集桌面版" width="100%">
+    <img src="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/assets/readme/preview-desktop-v3.png?v=2ab9ed9" alt="MossField 作品集桌面版" width="100%">
   </a>
 </p>
 
@@ -29,7 +29,7 @@
 <table>
   <tr>
     <td width="30%" align="center" valign="middle">
-      <img src="preview-mobile-v3.png" alt="MossField 作品集手机版" width="230">
+      <img src="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/assets/readme/preview-mobile-v3.png?v=2ab9ed9" alt="MossField 作品集手机版" width="230">
     </td>
     <td width="70%" valign="middle">
       <h3>Grow With Heart</h3>
@@ -62,7 +62,7 @@
 
 <p align="center">
   <a href="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/?work=work-mxx2lwhk-c7cdd4">
-    <img src="assets/works/files/mxx2lwh4-4ef13aabccba6ba1.png" alt="仪式人类学封底" width="240">
+    <img src="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/assets/works/files/mxx2lwh4-4ef13aabccba6ba1.png?v=2ab9ed9" alt="仪式人类学封底" width="240">
   </a>
   <br><strong>仪式人类学封底</strong><br>
   <sub>图像设计 · PSD · 2026</sub>
@@ -73,7 +73,7 @@
 <h3 align="center">04 · 视觉语言</h3>
 
 <p align="center">
-  <img src="assets/readme/palette-v2.svg" alt="MossField 视觉配色：纸白、深蓝、强调蓝、正文蓝灰与细线灰" width="100%">
+  <img src="https://tianyaqi-doedi.github.io/TianYaqi-Doedi/assets/readme/palette-v2.svg?v=2ab9ed9" alt="MossField 视觉配色：纸白、深蓝、强调蓝、正文蓝灰与细线灰" width="100%">
 </p>
 
 <p align="center"><em>“造物的喜悦。”</em></p>
