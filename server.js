@@ -57,6 +57,7 @@ const MIME_TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
   ".pdf": "application/pdf",
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   ".psd": "image/vnd.adobe.photoshop",
@@ -76,6 +77,7 @@ const PUBLIC_FILES = new Map([
   ["/studio.css", "studio.css"],
   ["/app.js", "app.js"],
   ["/studio.js", "studio.js"],
+  ["/data/works.json", "data/works.json"],
 ]);
 
 fs.mkdirSync(STORAGE_DIR, { recursive: true });
@@ -697,6 +699,25 @@ function normalizeWork(input, existing = null) {
     Object.prototype.hasOwnProperty.call(source, "featured")
       ? Boolean(source.featured)
       : Boolean(base.featured);
+  const cover = cleanUrl(source.cover ?? base.cover);
+  const coverUnchanged = Boolean(base.cover) && cover === base.cover;
+  const coverLarge = cleanUrl(
+    source.coverLarge ?? (coverUnchanged ? base.coverLarge : null),
+  );
+  const displayWidthValue = Number(
+    source.displayWidth ?? (coverUnchanged ? base.displayWidth : 0),
+  );
+  const displayHeightValue = Number(
+    source.displayHeight ?? (coverUnchanged ? base.displayHeight : 0),
+  );
+  const displayWidth =
+    Number.isFinite(displayWidthValue) && displayWidthValue > 0
+      ? Math.round(displayWidthValue)
+      : 0;
+  const displayHeight =
+    Number.isFinite(displayHeightValue) && displayHeightValue > 0
+      ? Math.round(displayHeightValue)
+      : 0;
 
   return {
     id: base.id || generateWorkId(),
@@ -710,7 +731,10 @@ function normalizeWork(input, existing = null) {
     description: cleanText(source.description ?? base.description, 4000, true),
     excerpt: cleanText(source.excerpt ?? base.excerpt, 1000, true),
     tags,
-    cover: cleanUrl(source.cover ?? base.cover),
+    cover,
+    coverLarge,
+    displayWidth,
+    displayHeight,
     coverAlt: cleanSingleLine(source.coverAlt ?? base.coverAlt, 200) || `${title} 作品封面`,
     featured,
     date: cleanSingleLine(source.date ?? base.date, 30),

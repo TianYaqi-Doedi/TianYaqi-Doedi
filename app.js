@@ -117,12 +117,13 @@
   }
 
   async function loadPortfolio() {
-    const sources = ["/api/works", "data/works.json"];
+    const isLocalServer = ["127.0.0.1", "localhost", "::1"].includes(window.location.hostname);
+    const sources = isLocalServer ? ["/api/works", "data/works.json"] : ["data/works.json"];
     let lastError = null;
 
     for (const source of sources) {
       try {
-        const response = await fetch(source, { cache: "no-store" });
+        const response = await fetch(source, isLocalServer ? { cache: "no-store" } : {});
         if (!response.ok) continue;
         const data = await response.json();
         if (data && Array.isArray(data.works)) return data;
@@ -253,12 +254,28 @@
   function coverHtml(work, options = {}) {
     const cover = safeUrl(work.cover);
     if (!cover) return generatedCoverHtml(work);
+    const large = safeUrl(work.coverLarge) || cover;
+    const width = Number(work.displayWidth) || 0;
+    const height = Number(work.displayHeight) || 0;
     const loading = options.eager ? "eager" : "lazy";
+    const priority = options.eager ? "high" : "low";
+    let responsiveAttrs = "";
+    if (large !== cover && width > 0 && height > 0) {
+      const smallScale = Math.min(1, 720 / Math.max(width, height));
+      const smallWidth = Math.max(1, Math.round(width * smallScale));
+      const sizes = options.sizes || "100vw";
+      responsiveAttrs =
+        ` srcset="${escapeHtml(cover)} ${smallWidth}w, ${escapeHtml(large)} ${width}w"` +
+        ` sizes="${escapeHtml(sizes)}"`;
+    }
+    const dimensionAttrs =
+      width > 0 && height > 0 ? ` width="${width}" height="${height}"` : "";
     return `
       <img
-        src="${escapeHtml(cover)}"
+        src="${escapeHtml(large)}"${responsiveAttrs}${dimensionAttrs}
         alt="${escapeHtml(work.coverAlt || `${work.title} 作品封面`)}"
         loading="${loading}"
+        fetchpriority="${priority}"
         decoding="async"
       >
     `;
@@ -295,7 +312,10 @@
         data-work-id="${escapeHtml(work.id)}"
         aria-label="打开《${escapeHtml(work.title)}》作品详情"
       >
-        ${coverHtml(work, { eager: true })}
+        ${coverHtml(work, {
+          eager: true,
+          sizes: "(max-width: 820px) 88vw, (max-width: 1120px) 43vw, 34vw",
+        })}
       </a>
       <figcaption>
         <span class="caption-number">${escapeHtml(workNumber(work))}</span>
@@ -330,7 +350,7 @@
         data-work-id="${escapeHtml(work.id)}"
         aria-label="打开《${escapeHtml(work.title)}》作品详情"
       >
-        ${coverHtml(work)}
+        ${coverHtml(work, { sizes: "(max-width: 820px) 88vw, 30vw" })}
       </a>
       <figcaption>
         <span class="caption-number">${escapeHtml(workNumber(work))}</span>
@@ -387,7 +407,9 @@
           data-work-id="${id}"
           aria-label="打开《${title}》作品详情"
         >
-          <figure>${coverHtml(work)}</figure>
+          <figure>${coverHtml(work, {
+            sizes: "(max-width: 820px) 88vw, (max-width: 1180px) 64vw, 40vw",
+          })}</figure>
         </a>
         <div class="work-caption">
           <p class="serial">${escapeHtml(workNumber(work))} / ${escapeHtml(categoryLabel(work))} · ${escapeHtml(formatLabel(work))} · ${escapeHtml(work.year || "")}</p>
@@ -524,6 +546,8 @@
           class="modal-preview-image"
           src="${escapeHtml(url)}"
           alt="${escapeHtml(work.coverAlt || `${work.title} 作品预览`)}"
+          fetchpriority="high"
+          decoding="async"
         >
       </button>
     `;
