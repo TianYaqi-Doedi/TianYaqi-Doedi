@@ -15,7 +15,7 @@
     document: "文档与版式",
     video: "视频剪辑",
   };
-  const tokenKey = "blue-folio-admin-token";
+  const tokenKey = "mossfield-admin-token";
 
   const state = {
     data: { site: {}, works: [] },
@@ -524,6 +524,8 @@
     setFormStatus($("#workFormStatus"), `正在修改《${work.title}》，当前文件会保留到你主动替换。`);
     renderLibrary();
     window.requestAnimationFrame(() => {
+      growTextarea($("#workDescription"));
+      growTextarea($("#workExcerpt"));
       $(".editor-panel").scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
@@ -568,7 +570,21 @@
     setWorkFormMode(null);
     updateDetectedFormat("");
     setFormStatus($("#workFormStatus"), "");
+    window.requestAnimationFrame(() => {
+      growTextarea($("#workDescription"));
+      growTextarea($("#workExcerpt"));
+    });
     if (state.data && Array.isArray(state.data.works)) renderLibrary();
+  }
+
+  function growTextarea(field) {
+    if (!(field instanceof HTMLTextAreaElement) || field.offsetParent === null) return;
+    field.style.height = "auto";
+    field.style.height = `${Math.max(field.scrollHeight, 92)}px`;
+  }
+
+  function growVisibleTextareas() {
+    $$("#workForm textarea, #siteForm textarea").forEach((field) => growTextarea(field));
   }
 
   function setInvalid(element) {
@@ -883,8 +899,24 @@
   function populateSiteForm() {
     const site = state.data.site || {};
     const about = Array.isArray(site.about) ? site.about : [];
-    $("#siteBrand").value = site.brand || "蓝笺";
-    $("#siteBrandEn").value = site.brandEn || "BLUE FOLIO";
+    const heroSelect = $("#siteHeroWork");
+    const coverWorks = state.data.works.filter((work) => safeUrl(work.cover));
+    heroSelect.innerHTML = coverWorks.length
+      ? coverWorks
+          .map(
+            (work) =>
+              `<option value="${escapeHtml(work.id)}">${escapeHtml(work.title || "未命名作品")}</option>`,
+          )
+          .join("")
+      : '<option value="">暂无带封面的作品</option>';
+    heroSelect.disabled = coverWorks.length === 0;
+    if (coverWorks.some((work) => work.id === site.heroWorkId)) {
+      heroSelect.value = site.heroWorkId;
+    } else if (coverWorks.length) {
+      heroSelect.value = coverWorks[0].id;
+    }
+    $("#siteBrand").value = site.brand || "MossField";
+    $("#siteBrandEn").value = site.brandEn || "PORTFOLIO";
     $("#siteOwner").value = site.owner || "你的名字";
     $("#siteRole").value = site.role || "写作者 / 视觉设计";
     $("#siteEmail").value = site.email || "hello@example.com";
@@ -897,6 +929,7 @@
     $("#siteAvailability").value = site.availability || "";
     $$("input, textarea", $("#siteForm")).forEach((field) => field.classList.remove("is-invalid"));
     setFormStatus($("#siteFormStatus"), "");
+    window.requestAnimationFrame(growVisibleTextareas);
   }
 
   function setSiteBusy(busy) {
@@ -948,6 +981,7 @@
       email: email.value.trim(),
       location: $("#siteLocation").value.trim(),
       tagline: $("#siteTagline").value.trim(),
+      heroWorkId: $("#siteHeroWork").value,
       intro: $("#siteIntro").value.trim(),
       aboutTitle: $("#siteAboutTitle").value.trim(),
       about: [$("#siteAboutOne").value.trim(), $("#siteAboutTwo").value.trim()].filter(Boolean),
@@ -1255,6 +1289,7 @@
     $("#sitePanel").hidden = name !== "site";
     $("#historyPanel").hidden = name !== "history";
     if (name === "history") loadHistory();
+    window.requestAnimationFrame(growVisibleTextareas);
   }
 
   function handleAuthFailure() {
@@ -1335,7 +1370,10 @@
     });
 
     $$(".field input, .field textarea").forEach((field) => {
-      field.addEventListener("input", () => field.classList.remove("is-invalid"));
+      field.addEventListener("input", () => {
+        field.classList.remove("is-invalid");
+        if (field instanceof HTMLTextAreaElement) growTextarea(field);
+      });
     });
   }
 

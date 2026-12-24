@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#173f6b" />
-    <title>作品管理 · 蓝笺</title>
+    <title>作品管理 · MossField</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="studio.css" />
@@ -21,8 +21,8 @@
             </svg>
           </span>
           <span class="brand-copy">
-            <strong>蓝笺</strong>
-            <small>BLUE FOLIO</small>
+            <strong>MossField</strong>
+            <small>PORTFOLIO</small>
           </span>
         </a>
 
@@ -235,11 +235,13 @@
               <label class="field">
                 <span>作品介绍</span>
                 <textarea id="workDescription" rows="4" maxlength="4000" placeholder="介绍创作背景、过程与你想表达的内容。"></textarea>
+                <small class="field-help">支持手动换行：按 Enter 换行，保存后主页和作品详情都会保留。</small>
               </label>
 
               <label class="field">
                 <span>摘录或短句</span>
                 <textarea id="workExcerpt" rows="2" maxlength="1000" placeholder="可选。一句能让访客记住作品的话。"></textarea>
+                <small class="field-help">按 Enter 手动分段，详情页会保留原始换行。</small>
               </label>
 
               <label class="field">
@@ -317,13 +319,20 @@
 
               <label class="field">
                 <span>首页主标题</span>
-                <input id="siteTagline" type="text" maxlength="80" placeholder="把故事，安放在一页之间。" />
-                <small class="field-help">用逗号分隔时，前半句与后半句会形成错落的两行。</small>
+                <textarea id="siteTagline" rows="2" maxlength="80" placeholder="把创造，安放在一页之间。"></textarea>
+                <small class="field-help">可用逗号自动分成两行，也可以按 Shift + Return 手动换行；手动换行优先。</small>
+              </label>
+
+              <label class="field">
+                <span>网页首图封面</span>
+                <select id="siteHeroWork"></select>
+                <small class="field-help">手动选择后固定保存。新增作品不会自动替换首页封面；删除当前封面作品时会自动回退到另一件带封面的作品。</small>
               </label>
 
               <label class="field">
                 <span>首页简介</span>
                 <textarea id="siteIntro" rows="3" maxlength="500"></textarea>
+                <small class="field-help">支持手动换行：按 Enter 换行，主页首屏会保留分段。</small>
               </label>
 
               <label class="field">
@@ -335,10 +344,12 @@
                 <label class="field">
                   <span>关于我 · 第一段</span>
                   <textarea id="siteAboutOne" rows="5" maxlength="800"></textarea>
+                  <small class="field-help">按 Enter 手动换行。</small>
                 </label>
                 <label class="field">
                   <span>关于我 · 第二段</span>
                   <textarea id="siteAboutTwo" rows="5" maxlength="800"></textarea>
+                  <small class="field-help">按 Enter 手动换行。</small>
                 </label>
               </div>
 
@@ -399,7 +410,7 @@
     </main>
 
     <footer class="studio-footer">
-      <p>蓝笺作品管理 · 数据保存在本机 <code>data/works.json</code> 与 <code>data/uploads/</code></p>
+      <p>MossField 作品管理 · 数据保存在本机 <code>data/works.json</code> 与 <code>data/uploads/</code></p>
       <a href="/">返回作品集主页</a>
     </footer>
 

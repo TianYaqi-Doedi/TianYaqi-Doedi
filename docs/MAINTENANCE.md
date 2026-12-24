@@ -12,8 +12,8 @@ npm start
 
 打开：
 
-- 作品集主页：`http://127.0.0.1:4173`
-- 本地作品管理：`http://127.0.0.1:4173/studio.html`
+- 作品集主页：`http://127.0.0.1:4176`
+- 本地作品管理：`http://127.0.0.1:4176/studio.html`
 
 默认只监听本机 `127.0.0.1`。按 `Ctrl + C` 会停止服务。
 
@@ -33,12 +33,12 @@ npm start
 ## 使用本地作品管理
 
 1. 运行 `npm start`。
-2. 打开 `http://127.0.0.1:4173/studio.html`。
+2. 打开 `http://127.0.0.1:4176/studio.html`。
 3. 选择源文件并填写作品信息。
 4. PSD、INDD、DOCX 可以额外上传导出图或 PDF 预览。
 5. 点击“保存并发布作品”。
 
-“站点资料”中可以修改站点名称、署名、简介、关于我与联系邮箱。
+“站点资料”中可以修改站点名称、署名、简介、关于我、联系邮箱与“网页首图封面”。网页首图会保存为 `site.heroWorkId`，新增作品和调整顺序不会替换已选封面；删除首图作品时会回退到另一件带封面的作品。
 
 删除作品时，已上传文件会移入 `data/uploads/_archive/`，方便之后恢复。
 
@@ -68,7 +68,7 @@ tianyaqi.github.io/
 
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
-| `PORT` | `4173` | 服务端口 |
+| `PORT` | `4176` | 服务端口 |
 | `HOST` | `127.0.0.1` | 监听地址 |
 | `PORTFOLIO_STORAGE_DIR` | `./data` | 单独指定数据与上传文件目录 |
 | `PORTFOLIO_ADMIN_TOKEN` | 空 | 设置管理口令，保护上传、删除和资料修改 |
@@ -77,7 +77,7 @@ tianyaqi.github.io/
 启用管理口令示例：
 
 ```bash
-HOST=0.0.0.0 PORT=4173 PORTFOLIO_ADMIN_TOKEN='请替换为随机口令' npm start
+HOST=0.0.0.0 PORT=4176 PORTFOLIO_ADMIN_TOKEN='请替换为随机口令' npm start
 ```
 
 ## GitHub Pages 部署

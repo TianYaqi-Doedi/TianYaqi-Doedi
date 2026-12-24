@@ -1,8 +1,8 @@
 {
-  "name": "blue-folio-portfolio",
+  "name": "mossfield-portfolio",
   "version": "1.0.0",
   "private": true,
-  "description": "简洁淡雅的宋体作品集，支持 DOCX、PDF、PSD、INDD、PNG、JPG、JPEG 文件管理与预览。",
+  "description": "MossField Editorial 作品集，支持手动网页首图、本地作品管理、站内预览与源文件下载。",
   "scripts": {
     "start": "node start.js",
     "check": "node --check server.js && node --check start.js && node --check app.js && node --check studio.js"

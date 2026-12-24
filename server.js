@@ -10,7 +10,7 @@ const { pipeline } = require("node:stream/promises");
 
 const ROOT = __dirname;
 const HOST = process.env.HOST || "127.0.0.1";
-const PORT = Number(process.env.PORT) || 4173;
+const PORT = Number(process.env.PORT) || 4176;
 const ADMIN_TOKEN = process.env.PORTFOLIO_ADMIN_TOKEN || "";
 const MAX_UPLOAD_MB = Math.min(
   2048,
@@ -215,6 +215,7 @@ const HISTORY_SITE_FIELDS = [
   ["owner", "署名"],
   ["role", "身份描述"],
   ["tagline", "首页主标题"],
+  ["heroWorkId", "网页首图封面"],
   ["intro", "首页简介"],
   ["aboutTitle", "关于我标题"],
   ["about", "关于我正文"],
@@ -540,6 +541,19 @@ function ensureHistoryBaseline() {
   });
 }
 
+function ensureHeroSelection() {
+  const data = readData();
+  const current = typeof data.site.heroWorkId === "string" ? data.site.heroWorkId : "";
+  const isValid = current && data.works.some((work) => work.id === current && work.cover);
+  if (isValid) return;
+  const fallback =
+    data.works.find((work) => work.featured && work.cover) ||
+    data.works.find((work) => work.cover) ||
+    null;
+  data.site.heroWorkId = fallback ? fallback.id : "";
+  writeData(data);
+}
+
 function loadHistoryRevision(id) {
   if (!/^rev-[a-zA-Z0-9-]+$/.test(id)) {
     throw httpError(400, "文字存档 ID 不正确。", "INVALID_HISTORY_ID");
@@ -733,7 +747,8 @@ function normalizeSite(input, existing = {}) {
     brandEn: cleanSingleLine(source.brandEn ?? base.brandEn, 60),
     owner,
     role: cleanSingleLine(source.role ?? base.role, 100),
-    tagline: cleanSingleLine(source.tagline ?? base.tagline, 80),
+    tagline: cleanText(source.tagline ?? base.tagline, 80, true),
+    heroWorkId: cleanSingleLine(source.heroWorkId ?? base.heroWorkId, 120),
     intro: cleanText(source.intro ?? base.intro, 500, true),
     aboutTitle: cleanSingleLine(source.aboutTitle ?? base.aboutTitle, 100),
     about,
@@ -1065,6 +1080,12 @@ async function handleApi(req, res, url, decodedPathname) {
     const data = readData();
     const beforeData = cloneJson(data);
     data.site = normalizeSite(body, data.site);
+    if (
+      data.site.heroWorkId &&
+      !data.works.some((work) => work.id === data.site.heroWorkId && work.cover)
+    ) {
+      throw httpError(400, "所选网页封面作品不存在或没有封面。", "INVALID_HERO_WORK");
+    }
     const history = saveDataWithHistory(beforeData, data, {
       action: "update-site",
       target: { type: "site", id: "site", title: "站点资料" },
@@ -1139,6 +1160,13 @@ async function handleApi(req, res, url, decodedPathname) {
       const beforeData = cloneJson(data);
       const updated = normalizeWork(body, data.works[index]);
       data.works[index] = updated;
+      if (
+        data.site.heroWorkId === updated.id &&
+        !updated.cover
+      ) {
+        const fallback = data.works.find((work) => work.id !== updated.id && work.cover);
+        data.site.heroWorkId = fallback ? fallback.id : "";
+      }
       const history = saveDataWithHistory(beforeData, data, {
         action: "edit-work",
         target: { type: "work", id: updated.id, title: updated.title },
@@ -1153,6 +1181,10 @@ async function handleApi(req, res, url, decodedPathname) {
       if (index < 0) throw httpError(404, "没有找到这件作品。", "WORK_NOT_FOUND");
       const beforeData = cloneJson(data);
       const [removed] = data.works.splice(index, 1);
+      if (data.site.heroWorkId === removed.id) {
+        const fallback = data.works.find((work) => work.cover);
+        data.site.heroWorkId = fallback ? fallback.id : "";
+      }
       try {
         archiveWorkFiles(removed);
       } catch (error) {
@@ -1221,6 +1253,12 @@ async function handleRequest(req, res) {
 }
 
 try {
+  ensureHeroSelection();
+} catch (error) {
+  console.error("初始化网页封面失败：", error.message);
+}
+
+try {
   ensureHistoryBaseline();
 } catch (error) {
   console.error("初始化文字存档失败：", error.message);
@@ -1256,7 +1294,7 @@ server.on("error", (error) => {
 
 server.listen(PORT, HOST, () => {
   const displayHost = HOST === "0.0.0.0" || HOST === "::" ? "127.0.0.1" : HOST;
-  console.log(`\n蓝笺作品集已启动`);
+  console.log(`\nMossField 作品集已启动`);
   console.log(`  作品主页：http://${displayHost}:${PORT}`);
   console.log(`  作品管理：http://${displayHost}:${PORT}/studio.html`);
   console.log(`  数据目录：${STORAGE_DIR}`);

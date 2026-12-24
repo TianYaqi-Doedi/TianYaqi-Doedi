@@ -8,12 +8,12 @@
     writing: { label: "小说与文字", short: "文字" },
     visual: { label: "图像设计", short: "图像" },
     document: { label: "文档与版式", short: "文档" },
-    video: { label: "视频剪辑", short: "视频" },
+    video: { label: "视频剪辑", short: "影像" },
   };
 
   const imageExtensions = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
   const videoExtensions = new Set(["mp4", "mov", "webm", "m4v"]);
-  const defaultTagline = "把故事，安放在一页之间。";
+  const defaultTagline = "把创造，安放在一页之间。";
 
   const state = {
     data: null,
@@ -25,6 +25,7 @@
     lightboxOpen: false,
     lastLightboxFocus: null,
     toastTimer: null,
+    openingTimer: null,
   };
 
   function escapeHtml(value) {
@@ -34,6 +35,12 @@
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#039;");
+  }
+
+  function trimText(value, maxLength = 150) {
+    const text = String(value || "").replace(/\s+/g, " ").trim();
+    if (text.length <= maxLength) return text;
+    return `${text.slice(0, maxLength).trim()}…`;
   }
 
   function safeUrl(value) {
@@ -69,10 +76,6 @@
 
   function categoryLabel(work) {
     return categoryMeta[work.category]?.label || "其他作品";
-  }
-
-  function categoryShort(work) {
-    return categoryMeta[work.category]?.short || "作品";
   }
 
   function showToast(message) {
@@ -131,72 +134,217 @@
     throw lastError || new Error("无法加载作品数据");
   }
 
-  function renderTagline(tagline) {
-    const title = $("#heroTitle");
+  function renderTagline(value) {
+    const title = $("#hero-title");
     if (!title) return;
-    const value = String(tagline || defaultTagline).trim();
-    if (value === defaultTagline) {
-      title.innerHTML =
-        '<span class="hero-title-lead">把故事，</span>' +
-        '<span class="hero-title-accent">安放在</span>' +
-        '<span class="hero-title-end">一页之间。</span>';
+    title.classList.remove("is-manual-lines");
+    const text = String(value || defaultTagline).trim() || defaultTagline;
+    const manualLines = text
+      .split(/\r?\n/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (manualLines.length > 1) {
+      title.classList.add("is-manual-lines");
+      title.innerHTML = manualLines
+        .map((line, index) => {
+          const className = index === 1 ? ' class="indent"' : "";
+          const typography = escapeHtml(line).replace(
+            /([rR])([tT])/g,
+            '$1<span class="rt-pair-gap">$2</span>',
+          );
+          return `<span${className}>${typography}</span>`;
+        })
+        .join("");
       return;
     }
 
-    const parts = value.split(/[，,]/).map((part) => part.trim()).filter(Boolean);
+    if (text === defaultTagline) {
+      title.innerHTML =
+        "<span>把创造，</span>" +
+        '<span class="indent">安放在</span>' +
+        "<span>一页之间。</span>";
+      return;
+    }
+
+    const parts = text.split(/[，,]/).map((part) => part.trim()).filter(Boolean);
     if (parts.length > 1) {
       const first = parts.shift();
       title.innerHTML =
-        `<span class="hero-title-lead">${escapeHtml(first)}，</span>` +
-        `<span class="hero-title-accent">${escapeHtml(parts.join("，"))}</span>`;
+        `<span>${escapeHtml(first)}，</span>` +
+        `<span class="indent">${escapeHtml(parts.join("，"))}</span>`;
     } else {
-      title.innerHTML = `<span class="hero-title-lead">${escapeHtml(value)}</span>`;
+      title.innerHTML = `<span>${escapeHtml(text)}</span>`;
     }
   }
 
   function applySite(site = {}) {
-    const brand = site.brand || "蓝笺";
-    const brandEn = site.brandEn || "BLUE FOLIO";
-    const email = site.email || "hello@example.com";
-    const owner = site.owner || "你的名字";
+    const brand = site.brand || "MossField";
+    const email = site.email || "18358904705@163.com";
+    const owner = site.owner || "田雅琪";
     const role = site.role || "写作者 / 视觉设计";
+    const location = site.location || "中国 · 杭州";
+    const year = String(new Date().getFullYear());
 
     document.title = `${brand} · 作品集`;
     const description = $('meta[name="description"]');
     if (description) {
-      description.setAttribute(
-        "content",
-        `${brand}作品集：${site.intro || "收录小说、随笔、视觉设计、图像与 PDF 文档。"}`,
-      );
+      description.setAttribute("content", `${brand} 作品集：${site.intro || "文字、图像、版式与影像创作档案。"}`);
     }
     const ogTitle = $('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute("content", `${brand} · 作品集`);
+    const ogDescription = $('meta[property="og:description"]');
+    if (ogDescription) ogDescription.setAttribute("content", site.tagline || defaultTagline);
 
     $("#brandName").textContent = brand;
-    $("#brandEn").textContent = brandEn;
+    $("#brandLink").setAttribute("aria-label", `${brand} 作品集首页`);
+    $("#issueBrand").textContent = brand;
+    $("#issueYear").textContent = year;
     $("#footerBrand").textContent = brand;
-    $("#footerYear").textContent = String(new Date().getFullYear());
+    $("#footerOwner").textContent = owner;
+    $("#footerYear").textContent = year;
     $("#heroRole").textContent = role;
-    renderTagline(site.tagline);
+    $("#heroLocation").textContent = location;
     $("#heroIntro").textContent = site.intro || "";
-    $("#heroLocation").textContent = site.location || "中国";
-    $("#statWorkCount").textContent = String(state.works.length).padStart(2, "0");
+    renderTagline(site.tagline);
 
-    $("#aboutTitle").textContent = site.aboutTitle || "文字给我秩序，图像给我自由。";
-    const paragraphs = Array.isArray(site.about) && site.about.length
-      ? site.about
-      : ["这里记录我的文字、图像与版式作品。"];
-    $("#aboutBody").innerHTML = paragraphs
-      .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
-      .join("");
-    $("#aboutOwner").textContent = owner;
-    $("#aboutRole").textContent = role;
+    const aboutTitle = String(site.aboutTitle || "造物的喜悦").replace(/[。.!！]+$/g, "");
+    $("#about-title").textContent = `“${aboutTitle}。”`;
+    $("#aboutLead").textContent =
+      `这里是${owner}的作品档案。文字、图像、版式与影像并不是彼此分开的门类，它们都来自同一种缓慢展开的创造过程。`;
+    const paragraphs =
+      Array.isArray(site.about) && site.about.length
+        ? site.about
+        : ["这个空间是一份持续生长的创作档案。每一件作品都保留了原始文件，方便阅读、预览与下载。"];
+    $("#aboutBody").innerHTML = paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("");
 
     $("#contactAvailability").textContent = site.availability || "欢迎交流与合作";
+    $("#contactLocation").textContent = location;
     $("#contactEmail").href = `mailto:${email}`;
-    $("#contactEmailText").textContent = email;
-    $("#navEmail").href = `mailto:${email}`;
+    $("#contactEmail").textContent = email;
     $("#copyEmail").dataset.email = email;
+  }
+
+  function findHeroWork() {
+    const heroId = state.data?.site?.heroWorkId;
+    const explicit = heroId
+      ? state.works.find((work) => work.id === heroId && safeUrl(work.cover))
+      : null;
+    if (explicit) return explicit;
+    return (
+      state.works.find((work) => work.featured && safeUrl(work.cover)) ||
+      state.works.find((work) => safeUrl(work.cover)) ||
+      state.works[0] ||
+      null
+    );
+  }
+
+  function generatedCoverHtml(work) {
+    const brand = state.data?.site?.brand || "MossField";
+    const brandEn = state.data?.site?.brandEn || "PORTFOLIO";
+    return `
+      <div class="generated-cover">
+        <span class="generated-mark">${escapeHtml(brand)}</span>
+        <span>
+          <span class="generated-kicker">${escapeHtml(brandEn)} · ${escapeHtml(work.year || "")}</span>
+          <span class="generated-title">${escapeHtml(work.title || "未命名作品")}</span>
+          <span class="generated-format">${escapeHtml(formatLabel(work))}</span>
+        </span>
+      </div>
+    `;
+  }
+
+  function coverHtml(work, options = {}) {
+    const cover = safeUrl(work.cover);
+    if (!cover) return generatedCoverHtml(work);
+    const loading = options.eager ? "eager" : "lazy";
+    return `
+      <img
+        src="${escapeHtml(cover)}"
+        alt="${escapeHtml(work.coverAlt || `${work.title} 作品封面`)}"
+        loading="${loading}"
+        decoding="async"
+      >
+    `;
+  }
+
+  function workHref(work) {
+    return `?work=${encodeURIComponent(work.id)}`;
+  }
+
+  function workNumber(work) {
+    const index = state.works.findIndex((item) => item.id === work.id);
+    return String(index >= 0 ? index + 1 : 1).padStart(2, "0");
+  }
+
+  function renderHero() {
+    const host = $("#heroArt");
+    const work = findHeroWork();
+    if (!work) {
+      host.innerHTML = `
+        <div class="generated-cover">
+          <span class="generated-mark">MossField</span>
+          <span class="generated-title">作品正在整理中</span>
+        </div>
+      `;
+      return;
+    }
+
+    const summary = work.subtitle || work.description || work.role || `${formatLabel(work)} 作品`;
+    host.dataset.workId = work.id;
+    host.innerHTML = `
+      <a
+        class="work-image-link"
+        href="${escapeHtml(workHref(work))}"
+        data-work-id="${escapeHtml(work.id)}"
+        aria-label="打开《${escapeHtml(work.title)}》作品详情"
+      >
+        ${coverHtml(work, { eager: true })}
+      </a>
+      <figcaption>
+        <span class="caption-number">${escapeHtml(workNumber(work))}</span>
+        <div>
+          <strong>
+            <a href="${escapeHtml(workHref(work))}" data-work-id="${escapeHtml(work.id)}">${escapeHtml(work.title)}</a>
+          </strong>
+          <p>${escapeHtml(categoryLabel(work))} · ${escapeHtml(formatLabel(work))} · ${escapeHtml(work.year || "")}<br>${escapeHtml(trimText(summary, 88))}</p>
+        </div>
+      </figcaption>
+    `;
+  }
+
+  function renderAboutFigure() {
+    const host = $("#aboutFigure");
+    const hero = findHeroWork();
+    const work =
+      state.works.find((item) => item.category === "writing" && safeUrl(item.cover)) ||
+      state.works.find((item) => item.id !== hero?.id && safeUrl(item.cover)) ||
+      hero;
+
+    if (!work) {
+      host.innerHTML = "";
+      return;
+    }
+
+    const summary = work.subtitle || trimText(work.description, 72);
+    host.innerHTML = `
+      <a
+        class="work-image-link"
+        href="${escapeHtml(workHref(work))}"
+        data-work-id="${escapeHtml(work.id)}"
+        aria-label="打开《${escapeHtml(work.title)}》作品详情"
+      >
+        ${coverHtml(work)}
+      </a>
+      <figcaption>
+        <span class="caption-number">${escapeHtml(workNumber(work))}</span>
+        <div>
+          <strong>
+            <a href="${escapeHtml(workHref(work))}" data-work-id="${escapeHtml(work.id)}">${escapeHtml(work.title)}</a>
+          </strong>
+          <p>${escapeHtml(categoryLabel(work))} · ${escapeHtml(formatLabel(work))} · ${escapeHtml(work.year || "")}<br>${escapeHtml(summary)}</p>
+        </div>
+      </figcaption>
+    `;
   }
 
   function getVisibleWorks() {
@@ -226,77 +374,34 @@
     });
   }
 
-  function renderGeneratedCover(work, extraClass = "") {
-    const category = ["writing", "visual", "document", "video"].includes(work.category)
-      ? work.category
-      : "writing";
-    return `
-      <div class="generated-cover generated-cover--${category} ${extraClass}">
-        <span class="generated-mark">${escapeHtml((state.data?.site?.brand || "蓝笺"))}</span>
-        <span class="generated-kicker">${escapeHtml((state.data?.site?.brandEn || "BLUE FOLIO"))} · ${escapeHtml(work.year || "")}</span>
-        <span class="generated-format">${escapeHtml(work.format || "FILE")}</span>
-        <span class="generated-title">${escapeHtml(work.title || "未命名作品")}</span>
-      </div>
-    `;
-  }
-
-  function renderCoverContent(work) {
-    const cover = safeUrl(work.cover);
-    if (cover) {
-      return `<img src="${escapeHtml(cover)}" alt="${escapeHtml(work.coverAlt || `${work.title} 封面`)}" loading="lazy" decoding="async" />`;
-    }
-    return renderGeneratedCover(work);
-  }
-
-  function renderWorkCard(work) {
-    const isWide =
-      Boolean(work.featured) &&
-      !state.query.trim() &&
-      (state.activeFilter === "all" || state.activeFilter === "writing");
-    const tags = Array.isArray(work.tags) ? work.tags.slice(0, isWide ? 4 : 3) : [];
-    const fileNote = work.demo
-      ? "示例作品"
-      : `${work.sourceSize ? `${work.sourceSize} · ` : ""}${formatLabel(work)}`;
+  function renderWorkEntry(work, visibleIndex) {
+    const reversed = visibleIndex % 2 === 1 ? " is-reversed" : "";
+    const description = work.description || work.excerpt || work.subtitle || "这件作品暂时还没有添加详细介绍。";
+    const tags = Array.isArray(work.tags) ? work.tags.slice(0, 5) : [];
+    const href = escapeHtml(workHref(work));
+    const id = escapeHtml(work.id);
+    const title = escapeHtml(work.title || "未命名作品");
 
     return `
-      <article
-        class="work-card${isWide ? " is-featured" : ""}"
-        data-work-id="${escapeHtml(work.id)}"
-        tabindex="0"
-        role="button"
-        aria-label="查看作品《${escapeHtml(work.title)}》"
-      >
-        <div class="work-cover">
-          ${renderCoverContent(work)}
-          <div class="work-badges">
-            <span class="badge">${escapeHtml(categoryShort(work))}</span>
-            <span class="badge badge-format">${escapeHtml(formatLabel(work))}</span>
-          </div>
-        </div>
-        <div class="work-info">
-          <div class="work-eyebrow">
-            <span>${escapeHtml(categoryLabel(work))}</span>
-            <span>${escapeHtml(work.year || "")}</span>
-          </div>
-          <h3 class="work-title">${escapeHtml(work.title)}</h3>
-          <p class="work-subtitle">${escapeHtml(work.subtitle || work.role || "")}</p>
-          <p class="work-summary">${escapeHtml(work.description || work.excerpt || "")}</p>
+      <article class="work-entry${reversed}" data-entry-id="${id}">
+        <a
+          class="work-image-link"
+          href="${href}"
+          data-work-id="${id}"
+          aria-label="打开《${title}》作品详情"
+        >
+          <figure>${coverHtml(work)}</figure>
+        </a>
+        <div class="work-caption">
+          <p class="serial">${escapeHtml(workNumber(work))} / ${escapeHtml(categoryLabel(work))} · ${escapeHtml(formatLabel(work))} · ${escapeHtml(work.year || "")}</p>
+          <h3>${title}</h3>
+          <p>${escapeHtml(description)}</p>
           ${
             tags.length
               ? `<div class="work-tags">${tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>`
               : ""
           }
-          <div class="work-card-footer">
-            <span class="work-open-label">
-              预览作品
-              <span class="work-open-icon" aria-hidden="true">
-                <svg viewBox="0 0 20 20" fill="none">
-                  <path d="M5 10h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </span>
-            <span class="work-file-note">${escapeHtml(fileNote)}</span>
-          </div>
+          <a class="text-link" href="${href}" data-work-id="${id}">打开作品与源文件 →</a>
         </div>
       </article>
     `;
@@ -311,44 +416,43 @@
       },
       { all: 0, writing: 0, visual: 0, document: 0, video: 0 },
     );
+
     $("#filterCountAll").textContent = String(counts.all);
     $("#filterCountWriting").textContent = String(counts.writing);
     $("#filterCountVisual").textContent = String(counts.visual);
     $("#filterCountDocument").textContent = String(counts.document);
     $("#filterCountVideo").textContent = String(counts.video);
-    $("#statWorkCount").textContent = String(counts.all).padStart(2, "0");
-    $("#statCategoryCount").textContent = String(Object.keys(categoryMeta).length).padStart(2, "0");
   }
 
   function renderWorks() {
     const visible = getVisibleWorks();
     const grid = $("#worksGrid");
     const empty = $("#worksEmpty");
-    const resultText = $("#worksResultText");
+    const result = $("#worksResultText");
     const hasFilter = state.activeFilter !== "all" || Boolean(state.query.trim());
 
-    grid.innerHTML = visible.map(renderWorkCard).join("");
+    grid.innerHTML = visible.map(renderWorkEntry).join("");
     grid.hidden = visible.length === 0;
     empty.hidden = visible.length !== 0;
     $("#resetFilters").hidden = !hasFilter;
 
-    if (visible.length === 0) {
-      resultText.textContent = "当前条件下没有作品";
+    if (!visible.length) {
+      result.textContent = "当前条件下没有作品";
       return;
     }
-
     if (state.query.trim()) {
-      resultText.textContent = `找到 ${visible.length} 件与“${state.query.trim()}”相关的作品`;
+      result.textContent = `找到 ${visible.length} 件与“${state.query.trim()}”相关的作品`;
     } else if (state.activeFilter !== "all") {
-      resultText.textContent = `“${categoryMeta[state.activeFilter].label}”分类下共有 ${visible.length} 件作品`;
+      result.textContent = `${categoryMeta[state.activeFilter].label} · ${visible.length} 件`;
     } else {
-      resultText.textContent = `共 ${visible.length} 件作品 · 点击任意作品查看详情与文件`;
+      result.textContent = `全部作品 · ${visible.length} 件`;
     }
   }
 
   function setFilter(filter) {
+    if (!Object.prototype.hasOwnProperty.call(categoryMeta, filter) && filter !== "all") return;
     state.activeFilter = filter;
-    $$(".filter-pill").forEach((button) => {
+    $$(".filter-link").forEach((button) => {
       const active = button.dataset.filter === filter;
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
@@ -368,13 +472,12 @@
     state.query = "";
     $("#searchInput").value = "";
     $("#searchClear").hidden = true;
-    $$(".filter-pill").forEach((button) => {
+    $$(".filter-link").forEach((button) => {
       const active = button.dataset.filter === "all";
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
     renderWorks();
-    $("#searchInput").blur();
   }
 
   function previewInfo(work) {
@@ -412,7 +515,7 @@
     return { kind: "cover", url: safeUrl(work.cover), isCustom: false };
   }
 
-  function renderZoomableImage(work, url, alt) {
+  function renderZoomableImage(work, url) {
     return `
       <button
         class="preview-zoom-trigger"
@@ -423,19 +526,16 @@
         <img
           class="modal-preview-image"
           src="${escapeHtml(url)}"
-          alt="${escapeHtml(alt)}"
-        />
+          alt="${escapeHtml(work.coverAlt || `${work.title} 作品预览`)}"
+        >
       </button>
     `;
   }
 
   function renderPreview(work) {
     const preview = previewInfo(work);
-
     if (preview.kind === "video") {
-      const posterAttr = preview.poster
-        ? ` poster="${escapeHtml(preview.poster)}"`
-        : "";
+      const posterAttr = preview.poster ? ` poster="${escapeHtml(preview.poster)}"` : "";
       return `
         <video
           class="modal-preview-video"
@@ -461,78 +561,67 @@
       `;
     }
 
-    if (preview.url) {
-      return renderZoomableImage(
-        work,
-        preview.url,
-        work.coverAlt || `${work.title} 作品预览`,
-      );
-    }
-
-    return renderGeneratedCover(work);
+    if (preview.url) return renderZoomableImage(work, preview.url);
+    return generatedCoverHtml(work);
   }
 
   function renderModal(work) {
-    const preview = $("#modalPreview");
+    const previewHost = $("#modalPreview");
     const content = $("#modalContent");
     const sourceUrl = safeUrl(work.sourceUrl);
     const tags = Array.isArray(work.tags) ? work.tags : [];
     const isDemo = Boolean(work.demo) || !sourceUrl;
-    const fileSizeLabel = work.sourceSize || (isDemo ? "待替换" : "原始文件");
     const sourceName = work.filename || `${work.title}.${work.format || "file"}`;
+    const fileSize = work.sourceSize || (isDemo ? "待替换" : "原始文件");
     const previewMeta = previewInfo(work);
 
-    preview.classList.remove("has-tall-preview");
-    preview.innerHTML = renderPreview(work);
+    previewHost.classList.remove("has-tall-preview");
+    previewHost.innerHTML = renderPreview(work);
 
-    const zoomTrigger = $(".preview-zoom-trigger", preview);
+    const zoomTrigger = $(".preview-zoom-trigger", previewHost);
     if (zoomTrigger && previewMeta.url) {
-      zoomTrigger.addEventListener("click", () =>
-        openLightbox(previewMeta.url, work, zoomTrigger),
-      );
+      zoomTrigger.addEventListener("click", () => openLightbox(previewMeta.url, work, zoomTrigger));
     }
 
     const previewImage = zoomTrigger ? $(".modal-preview-image", zoomTrigger) : null;
     if (previewImage) {
-      const syncPreviewShape = () => {
+      const syncShape = () => {
         const isTall =
           previewImage.naturalWidth > 0 &&
           previewImage.naturalHeight / previewImage.naturalWidth > 2.2;
-        preview.classList.toggle("has-tall-preview", isTall);
+        previewHost.classList.toggle("has-tall-preview", isTall);
       };
-      if (previewImage.complete) syncPreviewShape();
-      else previewImage.addEventListener("load", syncPreviewShape, { once: true });
+      if (previewImage.complete) syncShape();
+      else previewImage.addEventListener("load", syncShape, { once: true });
     }
 
     const downloadAction = sourceUrl
       ? `
         <a
-          class="btn btn-primary"
+          class="button"
           href="${escapeHtml(sourceUrl)}"
           download="${escapeHtml(sourceName)}"
+          target="_blank"
+          rel="noreferrer"
         >
           下载 ${escapeHtml(formatLabel(work))} 源文件
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M10 3.5v9m-3.5-3.2L10 12.8l3.5-3.5M4 15.5h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
         </a>
       `
       : "";
 
-
-    const hasZoomablePreview =
+    const canZoom =
       previewMeta.kind !== "pdf" &&
       previewMeta.kind !== "video" &&
       Boolean(previewMeta.url);
     const note = isDemo
-      ? hasZoomablePreview
-        ? "这是用于展示版式的示例作品。点击预览图可放大查看；上传真实源文件后可直接下载原件。"
-        : "这是用于展示版式的示例作品。进入“作品管理”上传真实文件后，这里会自动变为可下载的源文件。"
+      ? canZoom
+        ? "点击预览图可全屏放大查看。上传真实源文件后可直接下载原件。"
+        : "这是一件示例作品。上传真实文件后，这里会自动变为可下载的源文件。"
       : previewMeta.kind === "video"
         ? "可直接在站内播放视频。下载按钮会保留原文件格式，不会修改源文件。"
         : previewMeta.kind === "pdf"
           ? "可直接在站内阅读 PDF。下载按钮会保留原文件格式，不会修改源文件。"
-          : hasZoomablePreview
+          : canZoom
             ? `点击预览图可全屏放大查看${previewMeta.isCustom ? "当前导出预览图" : "原图"}。下载按钮只下载源文件，不会修改原件。`
             : "源文件保留原格式供下载。";
 
@@ -552,22 +641,10 @@
           : ""
       }
       <dl class="modal-details">
-        <div>
-          <dt>文件格式</dt>
-          <dd>${escapeHtml(formatLabel(work))}</dd>
-        </div>
-        <div>
-          <dt>创作角色</dt>
-          <dd title="${escapeHtml(work.role || "")}">${escapeHtml(work.role || "个人创作")}</dd>
-        </div>
-        <div>
-          <dt>源文件名</dt>
-          <dd title="${escapeHtml(sourceName)}">${escapeHtml(sourceName)}</dd>
-        </div>
-        <div>
-          <dt>文件大小</dt>
-          <dd>${escapeHtml(fileSizeLabel)}</dd>
-        </div>
+        <div><dt>文件格式</dt><dd>${escapeHtml(formatLabel(work))}</dd></div>
+        <div><dt>创作角色</dt><dd>${escapeHtml(work.role || "个人创作")}</dd></div>
+        <div><dt>源文件名</dt><dd title="${escapeHtml(sourceName)}">${escapeHtml(sourceName)}</dd></div>
+        <div><dt>文件大小</dt><dd>${escapeHtml(fileSize)}</dd></div>
       </dl>
       ${
         tags.length
@@ -576,7 +653,7 @@
       }
       <div class="modal-actions">
         ${downloadAction}
-        <button class="btn btn-secondary" id="copyWorkLink" type="button">复制链接</button>
+        <button class="button button-quiet" id="copyWorkLink" type="button">复制链接</button>
       </div>
       <p class="modal-note">${escapeHtml(note)}</p>
     `;
@@ -593,11 +670,8 @@
 
   function updateWorkUrl(workId) {
     const url = new URL(window.location.href);
-    if (workId) {
-      url.searchParams.set("work", workId);
-    } else {
-      url.searchParams.delete("work");
-    }
+    if (workId) url.searchParams.set("work", workId);
+    else url.searchParams.delete("work");
     window.history.replaceState(workId ? { work: workId } : {}, "", url);
   }
 
@@ -609,13 +683,14 @@
     if (!state.lastFocused && document.activeElement instanceof HTMLElement) {
       state.lastFocused = document.activeElement;
     }
-
     renderModal(work);
     const modal = $("#workModal");
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
-    window.setTimeout(() => $(".modal-dialog").focus(), 40);
+    const dialog = $(".modal-dialog", modal);
+    dialog.scrollTop = 0;
+    window.setTimeout(() => dialog.focus(), 40);
   }
 
   function closeModal() {
@@ -637,9 +712,10 @@
     if (event.key !== "Tab") return;
     const modal = $("#workModal");
     if (!modal.classList.contains("is-open")) return;
+    const dialog = $(".modal-dialog", modal);
     const focusable = $$(
       'button:not([disabled]), a[href], iframe, [tabindex]:not([tabindex="-1"])',
-      $(".modal-dialog"),
+      dialog,
     ).filter((element) => element.offsetParent !== null);
     if (!focusable.length) return;
     const first = focusable[0];
@@ -653,35 +729,29 @@
     }
   }
 
-  function syncLightboxImageShape() {
+  function syncLightboxShape() {
     const lightbox = $("#previewLightbox");
     const image = $("#lightboxImage");
-    const stage = $("#lightboxStage");
-    const isTall =
-      image.naturalWidth > 0 && image.naturalHeight / image.naturalWidth > 2.2;
+    const isTall = image.naturalWidth > 0 && image.naturalHeight / image.naturalWidth > 2.2;
     lightbox.classList.toggle("is-tall", isTall);
-    stage.scrollTop = 0;
+    $("#lightboxStage").scrollTop = 0;
   }
 
   function openLightbox(url, work, trigger) {
     const safeSource = safeUrl(url);
     if (!safeSource) return;
     state.lightboxOpen = true;
-    state.lastLightboxFocus =
-      trigger instanceof HTMLElement ? trigger : document.activeElement;
-
+    state.lastLightboxFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
     const lightbox = $("#previewLightbox");
     const image = $("#lightboxImage");
     lightbox.classList.remove("is-tall");
-    image.onload = () => syncLightboxImageShape();
+    image.onload = syncLightboxShape;
     image.src = safeSource;
     image.alt = work.coverAlt || `${work.title} 作品预览`;
     $("#lightboxType").textContent = formatLabel(work);
     $("#lightboxTitle").textContent = work.title || "作品预览";
-    $("#lightboxSubtitle").textContent =
-      work.subtitle || work.role || categoryLabel(work);
-
-    if (image.complete && image.naturalWidth > 0) syncLightboxImageShape();
+    $("#lightboxSubtitle").textContent = work.subtitle || work.role || categoryLabel(work);
+    if (image.complete && image.naturalWidth > 0) syncLightboxShape();
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
     window.setTimeout(() => $("#lightboxClose").focus(), 40);
@@ -691,9 +761,8 @@
     const lightbox = $("#previewLightbox");
     if (!lightbox || !lightbox.classList.contains("is-open")) return;
     state.lightboxOpen = false;
-    lightbox.classList.remove("is-open");
+    lightbox.classList.remove("is-open", "is-tall");
     lightbox.setAttribute("aria-hidden", "true");
-
     if (
       options.restoreFocus !== false &&
       state.lastLightboxFocus instanceof HTMLElement &&
@@ -708,9 +777,10 @@
     if (event.key !== "Tab") return;
     const lightbox = $("#previewLightbox");
     if (!lightbox.classList.contains("is-open")) return;
+    const dialog = $(".lightbox-dialog", lightbox);
     const focusable = $$(
       'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      $(".lightbox-dialog", lightbox),
+      dialog,
     ).filter((element) => element.offsetParent !== null);
     if (!focusable.length) return;
     const first = focusable[0];
@@ -731,239 +801,32 @@
     if (work) openModal(work, { skipUrl: true });
   }
 
-  function initHeroCarousel() {
-    const root = $("#heroCarousel");
-    if (!root) return;
-    const works = state.works.filter((work) => safeUrl(work.cover)).slice(0, 8);
-    const track = $("#carouselTrack");
-    const viewport = $("#carouselViewport");
-    const dots = $("#carouselDots");
-    if (!works.length) {
-      root.classList.add("is-empty");
-      $("#carouselTitle").textContent = "作品正在整理中";
-      return;
-    }
-
-    let active = 0;
-    const count = works.length;
-    track.innerHTML = works
-      .map((work) => {
-        const cover = safeUrl(work.cover);
-        return `
-          <button
-            class="carousel-card"
-            type="button"
-            data-carousel-index="${works.indexOf(work)}"
-            aria-label="轮换到《${escapeHtml(work.title)}》"
-            tabindex="-1"
-          >
-            <span class="carousel-card-inner">
-              <img
-                src="${escapeHtml(cover)}"
-                alt="${escapeHtml(work.coverAlt || `${work.title} 作品封面`)}"
-                loading="${works.indexOf(work) < 2 ? "eager" : "lazy"}"
-                decoding="async"
-                draggable="false"
-              />
-              <span class="carousel-card-badge">${escapeHtml(categoryShort(work))}</span>
-              <span class="carousel-card-format">${escapeHtml(formatLabel(work))}</span>
-              <span class="carousel-card-open">
-                <span>查看作品</span>
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="M5 10h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </span>
-          </button>
-        `;
-      })
-      .join("");
-
-    dots.innerHTML = works
-      .map(
-        (work, index) =>
-          `<button class="carousel-dot" type="button" data-carousel-dot="${index}" aria-label="切换到《${escapeHtml(work.title)}》" aria-pressed="false"></button>`,
-      )
-      .join("");
-
-    const cards = $$(".carousel-card", track);
-    const dotElements = $$(".carousel-dot", dots);
-
-    function wrappedOffset(index, current) {
-      let diff = index - current;
-      if (diff > count / 2) diff -= count;
-      if (diff < -count / 2) diff += count;
-      return diff;
-    }
-
-    function updateCarousel() {
-      const width = viewport.clientWidth || 500;
-      const spacing = Math.min(142, Math.max(78, width * 0.275));
-      cards.forEach((card, index) => {
-        const diff = wrappedOffset(index, active);
-        const abs = Math.abs(diff);
-        const visible = abs <= 3;
-        const x = diff * spacing;
-        const y = abs * 11;
-        const rotation = diff * -18;
-        const roll = diff * -1.6;
-        const scale = Math.max(0.68, 1 - abs * 0.078);
-        const opacity = visible ? Math.max(0.16, 1 - abs * 0.13) : 0;
-        const brightness = Math.max(0.78, 1 - abs * 0.045);
-        const saturation = Math.max(0.7, 1 - abs * 0.055);
-        const isActive = diff === 0;
-
-        card.style.setProperty("--x", `${x.toFixed(1)}px`);
-        card.style.setProperty("--y", `${y.toFixed(1)}px`);
-        card.style.setProperty("--rot", `${rotation.toFixed(1)}deg`);
-        card.style.setProperty("--roll", `${roll.toFixed(1)}deg`);
-        card.style.setProperty("--scale", scale.toFixed(3));
-        card.style.setProperty("--card-opacity", opacity.toFixed(3));
-        card.style.setProperty("--z", String(Math.round(30 - abs * 4)));
-        card.style.setProperty("--brightness", brightness.toFixed(3));
-        card.style.setProperty("--saturation", saturation.toFixed(3));
-        card.classList.toggle("is-active", isActive);
-        card.setAttribute("aria-hidden", visible ? "false" : "true");
-        card.style.pointerEvents = visible ? "auto" : "none";
-        card.tabIndex = isActive ? 0 : -1;
-        card.setAttribute(
-          "aria-label",
-          isActive ? `查看作品《${works[index].title}》` : `轮换到《${works[index].title}》`,
-        );
-      });
-
-      dotElements.forEach((dot, index) => {
-        const isActive = index === active;
-        dot.classList.toggle("is-active", isActive);
-        dot.setAttribute("aria-pressed", isActive ? "true" : "false");
-        dot.setAttribute("aria-label", `查看第 ${index + 1} 件作品《${works[index].title}》`);
-      });
-
-      const work = works[active];
-      $("#carouselCounter").textContent = `${String(active + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
-      $("#carouselCategory").textContent = categoryLabel(work);
-      $("#carouselTitle").textContent = work.title || "未命名作品";
-      $("#carouselSubtitle").textContent =
-        work.subtitle || work.role || `${formatLabel(work)} 作品`;
-    }
-
-    function setActive(nextIndex) {
-      active = (nextIndex + count) % count;
-      updateCarousel();
-    }
-
-    $("#carouselPrev").addEventListener("click", () => setActive(active - 1));
-    $("#carouselNext").addEventListener("click", () => setActive(active + 1));
-    dots.addEventListener("click", (event) => {
-      const dot = event.target.closest("[data-carousel-dot]");
-      if (!dot) return;
-      setActive(Number(dot.dataset.carouselDot));
-    });
-
-    let suppressClick = false;
-    cards.forEach((card, index) => {
-      card.addEventListener("click", (event) => {
-        if (suppressClick) {
-          event.preventDefault();
-          return;
-        }
-        if (index !== active) {
-          setActive(index);
-          return;
-        }
-        openModal(works[index]);
-      });
-    });
-
-    let pointerStart = null;
-    let pointerMoved = false;
-    viewport.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
-      pointerMoved = false;
-    });
-    viewport.addEventListener("pointermove", (event) => {
-      if (!pointerStart) return;
-      const dx = event.clientX - pointerStart.x;
-      const dy = event.clientY - pointerStart.y;
-      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-        pointerMoved = true;
-        viewport.classList.add("is-dragging");
-        try {
-          viewport.setPointerCapture(pointerStart.id);
-        } catch {
-          // Pointer capture is optional.
-        }
-      }
-    });
-    function finishDrag(event) {
-      if (!pointerStart) return;
-      const dx = (event.clientX ?? pointerStart.x) - pointerStart.x;
-      const dy = (event.clientY ?? pointerStart.y) - pointerStart.y;
-      const moved = pointerMoved || Math.abs(dx) > 45;
-      viewport.classList.remove("is-dragging");
-      try {
-        viewport.releasePointerCapture(pointerStart.id);
-      } catch {
-        // Pointer capture is optional.
-      }
-      pointerStart = null;
-      pointerMoved = false;
-      if (moved && Math.abs(dx) > Math.abs(dy)) {
-        suppressClick = true;
-        setActive(active + (dx < 0 ? 1 : -1));
-        window.setTimeout(() => {
-          suppressClick = false;
-        }, 360);
-      }
-    }
-    window.addEventListener("pointerup", finishDrag);
-    window.addEventListener("pointercancel", () => {
-      pointerStart = null;
-      pointerMoved = false;
-      viewport.classList.remove("is-dragging");
-    });
-
-    let lastWheelAt = 0;
-    viewport.addEventListener(
-      "wheel",
-      (event) => {
-        const horizontal =
-          Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 12;
-        if (!horizontal) return;
-        event.preventDefault();
-        const now = Date.now();
-        if (now - lastWheelAt < 360) return;
-        lastWheelAt = now;
-        setActive(active + (event.deltaX > 0 ? 1 : -1));
-      },
-      { passive: false },
+  function fadeAndOpenWork(trigger, workId) {
+    const work = state.works.find((item) => item.id === workId);
+    if (!work) return;
+    const container =
+      trigger.closest(".work-entry") ||
+      trigger.closest(".hero-art") ||
+      trigger.closest(".about-figure") ||
+      document;
+    const imageLink = container.querySelector?.(".work-image-link");
+    const fadingLinks = [trigger, imageLink].filter(
+      (element, index, array) =>
+        element instanceof HTMLElement &&
+        element.classList.contains("work-image-link") &&
+        array.indexOf(element) === index,
     );
 
-    viewport.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        setActive(active - 1);
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        setActive(active + 1);
-      } else if (event.key === "Home") {
-        event.preventDefault();
-        setActive(0);
-      } else if (event.key === "End") {
-        event.preventDefault();
-        setActive(count - 1);
-      }
-    });
-
-    let resizeFrame = null;
-    window.addEventListener("resize", () => {
-      window.cancelAnimationFrame(resizeFrame);
-      resizeFrame = window.requestAnimationFrame(updateCarousel);
-    });
-
-    updateCarousel();
-    window.setTimeout(updateCarousel, 120);
+    fadingLinks.forEach((element) => element.classList.add("is-fading"));
+    window.clearTimeout(state.openingTimer);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    state.openingTimer = window.setTimeout(
+      () => {
+        fadingLinks.forEach((element) => element.classList.remove("is-fading"));
+        openModal(work);
+      },
+      reducedMotion ? 0 : 160,
+    );
   }
 
   function bindEvents() {
@@ -985,52 +848,30 @@
     $("#resetFilters").addEventListener("click", resetFilters);
     $("#emptyReset").addEventListener("click", resetFilters);
 
-    $("#worksGrid").addEventListener("click", (event) => {
-      const card = event.target.closest("[data-work-id]");
-      if (!card) return;
-      const work = state.works.find((item) => item.id === card.dataset.workId);
-      openModal(work);
-    });
-
-    $("#worksGrid").addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      const card = event.target.closest("[data-work-id]");
-      if (!card) return;
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented) return;
+      const trigger = event.target.closest("[data-work-id]");
+      if (!trigger || trigger.closest("#workModal")) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const work = state.works.find((item) => item.id === card.dataset.workId);
-      openModal(work);
+      fadeAndOpenWork(trigger, trigger.dataset.workId);
     });
 
     $("#modalClose").addEventListener("click", closeModal);
     $$("[data-modal-close]").forEach((element) => element.addEventListener("click", closeModal));
     $("#lightboxClose").addEventListener("click", () => closeLightbox());
-    $$("[data-lightbox-close]").forEach((element) =>
-      element.addEventListener("click", () => closeLightbox()),
-    );
-    const lightboxDialog = $("#previewLightbox .lightbox-dialog");
-    lightboxDialog.addEventListener("keydown", trapLightboxFocus);
-    lightboxDialog.addEventListener("click", (event) => {
-      if (event.target.closest("button, a, input, select, textarea")) return;
-      if (event.target === $("#lightboxImage")) return;
-      if (
-        event.target === $("#lightboxStage") &&
-        event.offsetX > event.target.clientWidth - 18
-      ) {
-        return;
-      }
-      closeLightbox();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        if ($("#previewLightbox").classList.contains("is-open")) {
-          closeLightbox();
-          return;
-        }
-        if ($("#workModal").classList.contains("is-open")) closeModal();
-        closeMobileMenu();
-      }
-    });
+    $$("[data-lightbox-close]").forEach((element) => element.addEventListener("click", () => closeLightbox()));
     $(".modal-dialog").addEventListener("keydown", trapModalFocus);
+    $(".lightbox-dialog").addEventListener("keydown", trapLightboxFocus);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if ($("#previewLightbox").classList.contains("is-open")) {
+        closeLightbox();
+      } else if ($("#workModal").classList.contains("is-open")) {
+        closeModal();
+      }
+    });
 
     window.addEventListener("popstate", () => {
       const workId = new URLSearchParams(window.location.search).get("work");
@@ -1039,104 +880,33 @@
         return;
       }
       const work = state.works.find((item) => item.id === workId);
-      if (work) {
-        openModal(work, { skipUrl: true });
-      } else {
-        closeModal();
-      }
+      if (work) openModal(work, { skipUrl: true });
+      else closeModal();
     });
 
     $("#copyEmail").addEventListener("click", async () => {
-      const email = $("#copyEmail").dataset.email || "hello@example.com";
+      const email = $("#copyEmail").dataset.email || state.data?.site?.email || "";
       const copied = await copyText(email);
-      showToast(copied ? "邮箱已复制" : `邮箱：${email}`);
+      const status = $("#copyStatus");
+      status.textContent = copied ? "邮箱已复制" : `邮箱：${email}`;
+      showToast(copied ? "邮箱已复制" : "复制失败");
+      window.setTimeout(() => {
+        if (status.textContent === "邮箱已复制") status.textContent = "";
+      }, 2400);
     });
-
-    const navToggle = $("#navToggle");
-    navToggle.addEventListener("click", () => {
-      const menu = $("#mobileMenu");
-      const willOpen = menu.hidden;
-      menu.hidden = !willOpen;
-      navToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
-      navToggle.setAttribute("aria-label", willOpen ? "关闭导航菜单" : "打开导航菜单");
-    });
-
-    $$("#mobileMenu a").forEach((link) => link.addEventListener("click", closeMobileMenu));
-    document.addEventListener("click", (event) => {
-      const menu = $("#mobileMenu");
-      if (menu.hidden) return;
-      if (!event.target.closest(".site-header")) closeMobileMenu();
-    });
-  }
-
-  function closeMobileMenu() {
-    const menu = $("#mobileMenu");
-    const toggle = $("#navToggle");
-    if (!menu || menu.hidden) return;
-    menu.hidden = true;
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-label", "打开导航菜单");
-  }
-
-  function bindScrollEffects() {
-    const header = $("#siteHeader");
-    const backToTop = $("#backToTop");
-    let ticking = false;
-
-    const update = () => {
-      const scrolled = window.scrollY > 28;
-      header.classList.toggle("is-scrolled", scrolled);
-      backToTop.classList.toggle("is-visible", window.scrollY > 720);
-      ticking = false;
-    };
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(update);
-      },
-      { passive: true },
-    );
-    update();
-
-    backToTop.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    const sectionLinks = $$(".nav-links a");
-    const sections = ["works", "about", "contact"]
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-    if ("IntersectionObserver" in window && sections.length) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            sectionLinks.forEach((link) => {
-              link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
-            });
-          });
-        },
-        { rootMargin: "-38% 0px -52% 0px", threshold: 0 },
-      );
-      sections.forEach((section) => observer.observe(section));
-    }
   }
 
   async function init() {
     bindEvents();
-    bindScrollEffects();
-
     try {
       const data = await loadPortfolio();
       state.data = data;
       state.works = data.works;
       applySite(data.site || {});
+      renderHero();
+      renderAboutFigure();
       updateFilterCounts();
       renderWorks();
-      initHeroCarousel();
       openWorkFromUrl();
     } catch {
       $("#worksResultText").textContent = "作品数据加载失败";

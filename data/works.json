@@ -1,10 +1,11 @@
 {
   "site": {
-    "brand": "蓝笺",
-    "brandEn": "BLUE FOLIO",
+    "brand": "MossField",
+    "brandEn": "PORTFOLIO",
     "owner": "田雅琪",
     "role": "写作者 / 视觉设计",
-    "tagline": "蓝笺档案馆",
+    "tagline": "MossField: \nGrow With Heart",
+    "heroWorkId": "work-mxx2lwhk-c7cdd4",
     "intro": "这里收录田雅琪的小说、随笔与视觉设计。以文字、图像、版式为媒介，让创作随着遐思一同慢慢展开。",
     "aboutTitle": "造物的喜悦",
     "about": [
