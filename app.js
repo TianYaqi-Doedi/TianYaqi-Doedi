@@ -27,8 +27,8 @@
     toastTimer: null,
     openingTimer: null,
     previewRenderId: 0,
-    preloadTimer: null,
     preloadedPreviews: new Set(),
+    preloadedMedia: [],
   };
 
   function escapeHtml(value) {
@@ -562,14 +562,27 @@
       fetch(url, { cache: "force-cache", credentials: "same-origin" }).catch(() => {
         state.preloadedPreviews.delete(url);
       });
+      return;
+    }
+
+    if (preview.kind === "video") {
+      const video = document.createElement("video");
+      video.preload = "metadata";
+      video.muted = true;
+      video.src = url;
+      video.load();
+      state.preloadedMedia.push(video);
+      const releaseVideo = () => {
+        const index = state.preloadedMedia.indexOf(video);
+        if (index >= 0) state.preloadedMedia.splice(index, 1);
+      };
+      video.addEventListener("loadedmetadata", releaseVideo, { once: true });
+      video.addEventListener("error", releaseVideo, { once: true });
     }
   }
 
-  function schedulePreviewPreload(trigger, delay = 80) {
-    const workId = trigger?.dataset?.workId;
-    if (!workId) return;
-    window.clearTimeout(state.preloadTimer);
-    state.preloadTimer = window.setTimeout(() => preloadWorkPreview(workId), delay);
+  function preloadAllWorkPreviews() {
+    state.works.forEach((work) => preloadWorkPreview(work.id));
   }
 
   function renderZoomableImage(work, url) {
@@ -994,26 +1007,6 @@
       fadeAndOpenWork(trigger, trigger.dataset.workId);
     });
 
-    document.addEventListener("pointerover", (event) => {
-      const trigger = event.target.closest("[data-work-id]");
-      if (!trigger || trigger.contains(event.relatedTarget)) return;
-      schedulePreviewPreload(trigger);
-    });
-
-    document.addEventListener("focusin", (event) => {
-      const trigger = event.target.closest("[data-work-id]");
-      if (trigger) schedulePreviewPreload(trigger, 0);
-    });
-
-    document.addEventListener(
-      "pointerdown",
-      (event) => {
-        const trigger = event.target.closest("[data-work-id]");
-        if (trigger) schedulePreviewPreload(trigger, 0);
-      },
-      { passive: true },
-    );
-
     $("#modalClose").addEventListener("click", closeModal);
     $$("[data-modal-close]").forEach((element) => element.addEventListener("click", closeModal));
     $("#lightboxClose").addEventListener("click", () => closeLightbox());
@@ -1064,6 +1057,7 @@
       renderAboutFigure();
       updateFilterCounts();
       renderWorks();
+      preloadAllWorkPreviews();
       openWorkFromUrl();
     } catch {
       $("#worksResultText").textContent = "作品数据加载失败";
