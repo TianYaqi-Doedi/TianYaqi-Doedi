@@ -577,7 +577,7 @@
           class="modal-preview-pdf"
           src="${escapeHtml(preview.url)}"
           title="${escapeHtml(work.title)} PDF 预览"
-          loading="lazy"
+          loading="eager"
         ></iframe>
       `;
     }
@@ -629,6 +629,19 @@
         </a>
       `
       : "";
+    const pdfOpenAction =
+      previewMeta.kind === "pdf" && previewMeta.url
+        ? `
+          <a
+            class="button button-quiet"
+            href="${escapeHtml(previewMeta.url)}"
+            target="_blank"
+            rel="noreferrer"
+          >
+            在新窗口打开 PDF
+          </a>
+        `
+        : "";
 
     const canZoom =
       previewMeta.kind !== "pdf" &&
@@ -641,7 +654,7 @@
       : previewMeta.kind === "video"
         ? "可直接在站内播放视频。下载按钮会保留原文件格式，不会修改源文件。"
         : previewMeta.kind === "pdf"
-          ? "可直接在站内阅读 PDF。下载按钮会保留原文件格式，不会修改源文件。"
+          ? "正在站内加载 PDF。若浏览器未自动显示，可点击“在新窗口打开 PDF”。下载按钮会保留原文件格式。"
           : canZoom
             ? `点击预览图可全屏放大查看${previewMeta.isCustom ? "当前导出预览图" : "原图"}。下载按钮只下载源文件，不会修改原件。`
             : "源文件保留原格式供下载。";
@@ -673,6 +686,7 @@
           : ""
       }
       <div class="modal-actions">
+        ${pdfOpenAction}
         ${downloadAction}
         <button class="button button-quiet" id="copyWorkLink" type="button">复制链接</button>
       </div>
