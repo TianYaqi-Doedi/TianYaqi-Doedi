@@ -904,6 +904,7 @@ body.modal-open {
 }
 
 .modal-preview {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -917,6 +918,49 @@ body.modal-open {
   overscroll-behavior: contain;
   scrollbar-color: var(--rule-strong) transparent;
   scrollbar-width: thin;
+}
+
+.preview-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  padding: 40px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.modal-preview.is-loading .preview-loading {
+  display: flex;
+}
+
+.preview-loading strong {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 300;
+  font-style: italic;
+  font-synthesis: style;
+  line-height: 1.2;
+}
+
+.preview-loading p {
+  max-width: 430px;
+  margin: 0;
+  color: var(--serif-body);
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.9;
+  letter-spacing: .025em;
+}
+
+.preview-loading .button {
+  margin-top: 10px;
 }
 
 .preview-zoom-trigger {

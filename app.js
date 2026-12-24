@@ -26,6 +26,7 @@
     lastLightboxFocus: null,
     toastTimer: null,
     openingTimer: null,
+    previewRenderId: 0,
   };
 
   function escapeHtml(value) {
@@ -588,6 +589,7 @@
 
   function renderModal(work) {
     const previewHost = $("#modalPreview");
+    const previewRenderId = ++state.previewRenderId;
     const content = $("#modalContent");
     const sourceUrl = safeUrl(work.sourceUrl);
     const tags = Array.isArray(work.tags) ? work.tags : [];
@@ -595,9 +597,46 @@
     const sourceName = work.filename || `${work.title}.${work.format || "file"}`;
     const fileSize = work.sourceSize || (isDemo ? "待替换" : "原始文件");
     const previewMeta = previewInfo(work);
+    const loadingDownloadAction = sourceUrl
+      ? `
+        <a
+          class="button"
+          href="${escapeHtml(sourceUrl)}"
+          download="${escapeHtml(sourceName)}"
+          target="_blank"
+          rel="noreferrer"
+        >
+          直接下载源文件
+        </a>
+      `
+      : "";
 
     previewHost.classList.remove("has-tall-preview");
-    previewHost.innerHTML = renderPreview(work);
+    previewHost.classList.add("is-loading");
+    previewHost.innerHTML = `
+      <div class="preview-loading" role="status" aria-live="polite">
+        <strong>正在加载中</strong>
+        <p>由于文件较大，可能需要较长时间加载，推荐直接下载源文件查看。</p>
+        ${loadingDownloadAction}
+      </div>
+      ${renderPreview(work)}
+    `;
+
+    const finishLoading = () => {
+      if (state.previewRenderId === previewRenderId) {
+        previewHost.classList.remove("is-loading");
+      }
+    };
+    const failLoading = () => {
+      if (state.previewRenderId !== previewRenderId) return;
+      const title = $(".preview-loading strong", previewHost);
+      const message = $(".preview-loading p", previewHost);
+      if (title) title.textContent = "预览加载失败";
+      if (message) {
+        message.textContent =
+          "由于文件较大或网络不稳定，预览暂时无法显示，推荐直接下载源文件查看。";
+      }
+    };
 
     const zoomTrigger = $(".preview-zoom-trigger", previewHost);
     if (zoomTrigger && previewMeta.url) {
@@ -612,8 +651,34 @@
           previewImage.naturalHeight / previewImage.naturalWidth > 2.2;
         previewHost.classList.toggle("has-tall-preview", isTall);
       };
-      if (previewImage.complete) syncShape();
-      else previewImage.addEventListener("load", syncShape, { once: true });
+      if (previewImage.complete && previewImage.naturalWidth > 0) {
+        syncShape();
+        finishLoading();
+      } else if (previewImage.complete) {
+        failLoading();
+      } else {
+        previewImage.addEventListener(
+          "load",
+          () => {
+            syncShape();
+            finishLoading();
+          },
+          { once: true },
+        );
+        previewImage.addEventListener("error", failLoading, { once: true });
+      }
+    } else {
+      const previewFrame = $(".modal-preview-pdf", previewHost);
+      const previewVideo = $(".modal-preview-video", previewHost);
+      if (previewFrame) {
+        previewFrame.addEventListener("load", finishLoading, { once: true });
+        previewFrame.addEventListener("error", failLoading, { once: true });
+      } else if (previewVideo) {
+        previewVideo.addEventListener("loadeddata", finishLoading, { once: true });
+        previewVideo.addEventListener("error", failLoading, { once: true });
+      } else {
+        finishLoading();
+      }
     }
 
     const downloadAction = sourceUrl
