@@ -13,7 +13,7 @@
 
   const imageExtensions = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
   const videoExtensions = new Set(["mp4", "mov", "webm", "m4v"]);
-  const defaultTagline = "把创造，安放在一页之间。";
+  const defaultTagline = "MossField: \nGrow With Heart";
 
   const state = {
     data: null,
@@ -158,14 +158,6 @@
       return;
     }
 
-    if (text === defaultTagline) {
-      title.innerHTML =
-        "<span>把创造，</span>" +
-        '<span class="indent">安放在</span>' +
-        "<span>一页之间。</span>";
-      return;
-    }
-
     const parts = text.split(/[，,]/).map((part) => part.trim()).filter(Boolean);
     if (parts.length > 1) {
       const first = parts.shift();
@@ -193,7 +185,12 @@
     const ogTitle = $('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute("content", `${brand} · 作品集`);
     const ogDescription = $('meta[property="og:description"]');
-    if (ogDescription) ogDescription.setAttribute("content", site.tagline || defaultTagline);
+    if (ogDescription) {
+      ogDescription.setAttribute(
+        "content",
+        String(site.tagline || defaultTagline).replace(/\s*\r?\n+\s*/g, " "),
+      );
+    }
 
     $("#brandName").textContent = brand;
     $("#brandLink").setAttribute("aria-label", `${brand} 作品集首页`);
